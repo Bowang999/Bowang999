@@ -9,7 +9,10 @@
 | 硕士 | 剑桥大学 · 科学计算（高性能计算方向） | [查看硕士课程 →](mphil.md) |
 | 本科 | 西交利物浦大学 · 金融数学 | [查看本科课程 →](undergraduate.md) |
 
-## 研究项目 Research
+## 项目 Projects
 
-- [A 股因子研究：因子手记](https://github.com/Bowang999/factor-atlas)
-- [美股日内因子研究](https://github.com/Bowang999/us-intraday-alpha)
+[查看全部项目目录 →](https://bowang999.github.io/Bowang999/)
+
+- [A 股因子研究：因子手记](https://bowang999.github.io/factor-atlas/)
+- [美股日内因子研究](https://bowang999.github.io/us-intraday-alpha/)
+- [机器学习收益预测与投资组合优化](https://bowang999.github.io/CSI300-ML-Quant/)
