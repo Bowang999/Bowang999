@@ -17,5 +17,7 @@
 - [美股日内因子研究](https://bowang999.github.io/us-intraday-alpha/)
 - [国内商品期货 CTA 策略研究](https://bowang999.github.io/Bowang999/cta/)
 - [股指期权波动率与相对价值研究](https://bowang999.github.io/Bowang999/options/)
+- [国债收益率曲线与国债期货研究](https://bowang999.github.io/Bowang999/rates/)
+- [GPU 加速的因子打乱检验](https://bowang999.github.io/Bowang999/gpu/)
 - [机器学习收益预测与投资组合优化](https://bowang999.github.io/CSI300-ML-Quant/)
 - [消费信贷全流程风控建模](credit-risk-lendingclub)

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPU 加速的因子打乱检验</title>
+<meta name="description" content="C++ / CUDA 因子打乱检验：4.15 万亿次配对计算，笔记本显卡十几秒。">
+<link rel="icon" href="mark.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:dark;--bg:#070e19;--panel:#0b1523;--edge:#21344b;--ink:#f1f6fc;--body:#c3d0e0;--muted:#94a9c1;--cyan:#5be5fb;--mint:#57eed2;--amber:#ffc271;--in:#2b9db0;--out:#cf7c1f;--base:#71869f}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--body);font:16px/1.85 "Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0}h1,h2,h3,b,strong{color:var(--ink)}h1,h2,h3{line-height:1.35;text-wrap:balance}
+a{color:var(--cyan);text-underline-offset:4px}:focus-visible{outline:2px solid var(--cyan);outline-offset:3px}
+.w{width:min(92%,1160px);margin-inline:auto}
+.scroll{overflow-x:auto}
+section{padding:60px 0;border-top:1px solid var(--edge)}
+h2{font-size:clamp(25px,3vw,34px);letter-spacing:-.02em;margin-bottom:14px}h3{font-size:21px;margin-bottom:8px}
+.lead{max-width:46em;margin-bottom:26px}.lead p+p{margin-top:12px}
+small,.note{font-size:13.5px;line-height:1.7;color:var(--muted)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:26px 44px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:20px 22px}
+.panel h4{margin:0 0 4px;font-size:15.5px;color:var(--ink);line-height:1.5}
+.key{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13.5px;color:var(--body);margin:4px 0 6px}.key i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto;font-family:inherit}
+.f{font:17px/1.7 Cambria,"Times New Roman",serif;color:var(--ink);background:#0d1b2d;border-left:3px solid var(--cyan);padding:12px 16px;margin:14px 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{padding:9px 10px;text-align:right;border-bottom:1px solid var(--edge);white-space:nowrap}th{color:var(--muted);font-weight:500;font-size:13.5px}td:first-child,th:first-child{text-align:left}tr.hi td{color:var(--ink);font-weight:600;background:#0f2133}
+.tip{position:fixed;z-index:9;pointer-events:none;background:#14263b;border:1px solid #38536f;border-radius:8px;padding:7px 11px;font-size:13.5px;line-height:1.6;color:var(--ink);opacity:0;max-width:260px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){th,td{padding:9px 5px;font-size:13.5px}.panel{padding:18px 15px}}
+</style>
+</head>
+<body>
+<style>
+nav{position:sticky;top:0;z-index:5;background:#070e19f2;border-bottom:1px solid var(--edge)}
+nav .w{display:flex;gap:22px;align-items:center;height:54px;overflow-x:auto;white-space:nowrap;font-size:14.5px}
+nav a{color:var(--body);text-decoration:none;flex:none;padding:10px 0}nav a:hover{color:var(--cyan)}nav b{flex:none;margin-right:10px}
+.hero{border:0;padding:46px 0 48px;background:linear-gradient(120deg,#0a172a,#091322)}
+h1{font-size:clamp(33px,5vw,52px);letter-spacing:-.03em;line-height:1.2;margin-bottom:16px}
+.hero p{max-width:44em;font-size:17px}
+#day{margin:30px 0 26px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:18px 34px}
+.figs dt{font-size:14px;color:var(--muted)}.figs dd{font-size:29px;font-weight:650;color:var(--ink);line-height:1.4}.figs span{display:block;font-size:14px;font-weight:400;color:var(--body);line-height:1.6}
+</style>
+<nav aria-label="页面目录"><div class="w"><b>GPU 因子检验</b><a href="#task">算什么</a><a href="#speed">加速</a><a href="#how">怎么做到</a><a href="#check">对不对</a><a href="#res">检验结果</a><a href="#limits">局限</a></div></nav>
+<main>
+<section class="hero"><div class="w">
+<h1>用 C++ 和 CUDA 检验 100 个因子是不是运气</h1>
+<p>把每只股票的收益随机换给别的股票，重算 100 个 A 股因子 14 年的每日 RankIC，重复 1,000 次，看真实因子比“纯靠运气”强多少。<strong>一共 4.15 万亿次配对计算，一块笔记本显卡用时 13.2 秒。</strong></p>
+<figure class="panel" style="margin:28px 0 26px"><h4>跑完同一个任务要多久（对数刻度，越短越好）</h4><div class="key"><span><i style="background:var(--base)"></i>CPU</span><span><i style="background:var(--in)"></i>显卡</span></div><div class="c" id="ladder"></div><small>带 * 的是用小规模实测速度推算，其余是完整跑完的时间。显卡时间包含把数据传进显存。</small></figure>
+<dl class="figs">
+<div><dt>比直接写的单线程 C++</dt><dd>526 倍</dd><span>约 1.9 小时降到 13.2 秒</span></div>
+<div><dt>比优化过的多线程 CPU</dt><dd>8.5 倍</dd><span>这才是显卡本身的贡献</span></div>
+<div><dt>每秒处理</dt><dd>3,144 亿对</dd><span>一对 = 一只股票一天的因子值和收益</span></div>
+<div><dt>和精确结果的最大差</dt><dd>7×10<sup>−7</sup></dd><span>对照整数运算，没有舍入误差</span></div>
+</dl></div></section>
+
+<section id="task"><div class="w">
+<h2>算的是什么</h2>
+<div class="two"><div><h3>问题</h3><p>一个因子历史上能预测收益，可能是真规律，也可能是碰巧。办法是造很多“肯定没用”的假因子做对照。</p>
+<h3 style="margin-top:20px">做法</h3><p>给每只股票换上别人的整段收益，切断因子和收益的对应关系，其他都保留：因子自己的持续性、股票之间的同涨同跌、5 天收益的前后重叠。</p>
+<p style="margin-top:12px">只在上市时间相近的 512 只股票之间互换，避免老股票配到还没上市的股票。</p></div>
+<div><h3>计算量</h3><div class="panel scroll"><table><tbody><tr><td>因子</td><td>100 个</td></tr><tr><td>交易日</td><td>3,545 天</td></tr><tr><td>股票</td><td>5,843 只</td></tr><tr><td>收益期限</td><td>1 天、5 天</td></tr><tr><td>打乱</td><td>1,000 次，外加真实值</td></tr><tr class="hi"><td>配对计算</td><td>4.15 万亿次</td></tr></tbody></table></div><p class="note" style="margin-top:10px">缺失值随日期和股票变化，每一对都要重新判断，不能提前化简。</p></div></div>
+</div></section>
+
+<section id="speed"><div class="w">
+<h2>加速从哪里来</h2>
+<div class="panel scroll"><table><thead><tr><th>版本</th><th>速度<br>（十亿对/秒）</th><th>整个任务</th><th>比上一步</th><th>比最初的 C++</th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="note" style="margin:10px 0 28px">设备：Intel i9-14900HX（24 核 32 线程），NVIDIA RTX 5060 笔记本版（8 GB 显存）。短测试每项 5 次取中位数。完整任务各跑了几遍：显卡取最慢一次（最快 9.6 秒），CPU 取最快一次（最慢 251 秒），所以倍数是保守的。</p>
+<div class="two"><figure class="panel"><h4>打乱次数越多，显卡越划算（十亿对/秒）</h4><div class="key"><span><i style="background:var(--in)"></i>寄存器分块</span><span><i style="background:var(--base)"></i>共享内存分块</span></div><div class="c" id="pscale"></div><small>打乱很少时，时间都花在传数据上；到 100 次以上才接近满速。</small></figure>
+<figure class="panel"><h4>CPU 线程数和速度（十亿对/秒）</h4><div class="c" id="threads"></div><small>16 线程之后不再变快，多半是因为后加的是小核和超线程，整机也会降频。</small></figure></div>
+</div></section>
+
+<section id="how"><div class="w">
+<h2>四步优化</h2>
+<style>#how .s{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 44px}@media(max-width:760px){#how .s{grid-template-columns:1fr}}</style>
+<div class="s"><div><h3>把问题看成矩阵乘法</h3><p>100 个因子对 1,000 组打乱后的收益，两两求相关，本质上是矩阵乘法，只是多了缺失值，要同时累加六个量。看清这一点，后面的分块方法才用得上。</p><div class="f">n，Σx，Σy，Σx²，Σy²，Σxy</div></div>
+<div><h3>CPU：一次算 8 只，按缓存切块</h3><p>用 AVX2 指令一次处理 8 只股票，缺失值变成 0 和 1 的掩码，去掉判断语句。再切成 16 组打乱 × 1,024 只股票的小块，让数据留在缓存里。单线程就快了 11 倍，然后用 OpenMP 按天分给各线程。</p></div>
+<div><h3>显卡：共享内存分块</h3><p>直接写法里，每个线程都自己从显存读一遍数据。改成 256 个线程一组，数据只读一次，放进片上共享内存一起用，显存读取量降到十六分之一，速度翻倍。</p></div>
+<div><h3>显卡：寄存器分块</h3><p>瓶颈移到了共享内存。让每个线程同时负责 4 个因子 × 4 组打乱，读进寄存器的一个数给 4 个组合用；六个累加量各只要一条乘加指令。又快了 1.7 倍。</p></div></div>
+<p style="margin-top:26px">另外，传数据和计算分成两路交替进行，一批在算，下一批已经在传。每日结果直接在显存里累加，只传回最终统计量。</p>
+</div></section>
+
+<section id="check"><div class="w">
+<h2>先保证算对，再谈快</h2>
+<div class="two"><div><h3>和精确答案比</h3><p>用 64 位整数写了一个没有舍入误差的参考版本。取 12 天、40 组打乱，共 95,600 个 IC 逐一比较：CPU 版最大差 6×10<sup>−8</sup>，三个 CUDA 版最大差 7×10<sup>−7</sup>，缺失的位置完全一致。</p></div>
+<div><h3>和正式回测引擎比</h3><p>抽两个因子，把真实 RankIC 和我的回测引擎逐日对照：参与计算的股票数每天都相同，日序列相关 0.997 以上。差别来自并列和缺失股票的排名处理。</p></div></div>
+</div></section>
+
+<section id="res"><div class="w">
+<h2>结果：早期都过关，近两年掉队的多</h2>
+<div class="panel scroll"><table><thead><tr><th>10,000 次打乱</th><th>单个因子<br>真正的门槛</th><th>100 个一起看<br>的门槛</th><th>只看 |t| > 1.96<br>过关</th><th>严格标准<br>过关</th></tr></thead><tbody id="tr"></tbody></table></div>
+<p class="note" style="margin:10px 0 28px">t = 日 RankIC 均值 ÷ 标准差 × √天数。严格标准：超过每次打乱里“100 个假因子中的冠军”的 95% 分位。2026 年数据到 10 月。</p>
+<div class="two"><figure class="panel"><h4>纯靠运气，100 个里最好的那个 |t| 能有多大</h4><div class="key"><span><i style="background:var(--in)"></i>看 1 天收益</span><span><i style="background:var(--out)"></i>看 5 天收益</span></div><div class="c" id="hist"></div><small>2012—2024 年，10,000 次打乱。竖线是常用的 1.96。</small></figure>
+<div><h3>“t 大于 2”会骗人</h3><p>看 5 天收益时，相邻几天的收益重叠在一起，t 值天然偏大。假因子有 37% 能超过 1.96，<strong>真正的门槛是 4.3，不是 2</strong>。</p>
+<p style="margin-top:12px">再加上同时看 100 个因子，总有一个碰巧好看，门槛要提到 7.3。看 1 天收益时，对应的门槛是 2.3 和 4.0。</p></div></div>
+<div class="two" style="margin-top:26px"><figure class="panel"><h4>100 个真实因子的 |t|，2025—2026 年，5 天收益</h4><div class="c" id="rank"></div><small>从大到小排列。亮色过了 6.9 的严格门槛，灰色没过。</small></figure>
+<div><h3>近两年 75 个过关</h3><p>2012—2024 年，100 个因子在两个期限上全部远超门槛。2025 年以后只有 427 天，1 天期限 94 个过关，5 天期限只剩 75 个。</p>
+<p style="margin-top:12px">没过的多数是估值类和基本面预测类。样本短会让所有因子更难过关，所以这不等于它们失效，只能说近两年的证据不够。</p></div></div>
+</div></section>
+
+<section id="limits"><div class="w">
+<h2>局限</h2>
+<style>#limits ul{padding-left:1.2em}#limits li+li{margin-top:12px}</style>
+<div class="two"><ul><li><strong>查不出挑选造成的偏差。</strong>这 100 个因子本来就是因为 2012—2024 年表现好才留下的，那一段全部过关并不意外。</li><li><strong>过关不等于能赚钱。</strong>检验只看因子和收益有没有关系，没扣交易成本，也没管能不能成交。</li></ul>
+<ul><li><strong>速度只代表这台电脑。</strong>笔记本会受温度和其他程序影响，CPU 各次之间差了一倍多。</li><li><strong>CPU 版没有做到理论极限。</strong>没用 AVX-512（这颗 CPU 不支持），也没有手写汇编。用 NumPy 写成矩阵乘法交给数学库，也能到每秒 109 亿对，代码只要十几行。</li></ul></div>
+</div></section>
+</main>
+<style>footer{border-top:1px solid var(--edge);padding:34px 0 60px;font-size:14px;color:var(--muted)}footer p+p{margin-top:8px}</style>
+<footer><div class="w"><p><b>实现</b>　C++17、AVX2、OpenMP、CUDA（Driver API，显式管理内存、数据流和核函数）。</p><p><b>数据</b>　自建 A 股因子库的 100 个日频因子，已对行业和市值中性化，2012 年 3 月—2026 年 10 月。</p><p>Bo Wang, University of Cambridge　·　2026 年 12 月　·　研究展示，不构成投资建议。</p></div></footer>
+<div class="tip" id="tip" role="status"></div>
+<script>
+{
+const $=i=>document.getElementById(i),N='http://www.w3.org/2000/svg',C={in:'#2b9db0',out:'#cf7c1f',base:'#71869f'};
+const tip=$('tip');
+document.addEventListener('pointermove',e=>{const t=e.target.closest?.('[data-t]');if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.t;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=(e.clientY+18+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-12:e.clientY+18)+'px'});
+const F=(a,d)=>{const s=a.toFixed(d);return +s?s.replace('-','−'):s.replace('-','')};
+const T=(x,y,s,a='middle',c='#94a9c1',z=13,w=400)=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}" font-size="${z}" font-weight="${w}">${s}</text>`;
+// 横向分组条：rows=[[名称,值...]]
+function hbars(id,rows,ser,dp,unit=''){return W=>{const L=Math.min(W*.4,170),R=54,g=ser.length*17+15,H=rows.length*g+6,v=rows.flatMap(r=>r.slice(1)),lo=Math.min(0,...v),hi=Math.max(0,...v),pad=lo<0?46:0,x=k=>L+pad+(k-lo)/(hi-lo)*(W-L-R-pad);
+ let s=`<line x1="${x(0)}" x2="${x(0)}" y1="0" y2="${H}" stroke="#38536f"/>`;
+ rows.forEach((r,i)=>{const y=i*g+6;s+=T(L-8,y+ser.length*8.5+4,r[0],'end','#c3d0e0',13);ser.forEach((q,k)=>{const a=r[k+1],p=x(Math.min(0,a)),w=Math.max(2,Math.abs(x(a)-x(0)));s+=`<rect data-t="${r[0]}　${q[0]}：${F(a,dp)}${unit}" x="${p}" y="${y+k*17}" width="${w}" height="14" rx="3" fill="${q[1]}"/>`+T(a<0?p-5:p+w+5,y+k*17+11.5,F(a,dp),a<0?'end':'start','#dfe9f4',12.5)})});return[H,s]}}
+// 竖向分组柱
+function vbars(rows,ser,dp,unit=''){return W=>{const H=250,B=28,v=rows.flatMap(r=>r.slice(1)),lo=Math.min(0,...v),hi=Math.max(...v),y=k=>18+(hi-k)/(hi-lo)*(H-B-36),g=W/rows.length,bw=Math.min(rows.length<6?38:32,g*.76/ser.length);let lab='',s=`<line x1="0" x2="${W}" y1="${y(0)}" y2="${y(0)}" stroke="#38536f"/>`;
+ rows.forEach((r,i)=>{const c=i*g+g/2;s+=T(c,H-6,W<520?r[0].replace(/^20/,'’'):r[0]);ser.forEach((q,k)=>{const a=r[k+1];if(a===null)return;const x=c+(k-ser.length/2)*bw+1;s+=`<rect data-t="${r[0]}　${q[0]}：${F(a,dp)}${unit}" x="${x}" y="${Math.min(y(a),y(0))}" width="${bw-2}" height="${Math.max(2,Math.abs(y(a)-y(0)))}" rx="3" fill="${q[1]}"/>`;if(bw>=26||rows.length<6)lab+=T(x+bw/2-1,a<0?y(a)+15:y(a)-6,F(a,dp),'middle','#dfe9f4',W<520?11:12.5)})});return[H,s+lab]}}
+
+const D={"h":{"2012—2024 1天":[14,98,514,1188,1767,1901,1604,1188,796,462,255,113,50,33,12,4,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2012—2024 5天":[0,0,0,0,0,2,8,25,81,193,400,594,834,1019,1059,1030,951,833,669,563,511,379,267,195,127,95,53,44,30,14,12,3,3,3,1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025—2026 1天":[360,1215,1943,2201,1808,1197,648,330,150,62,32,9,5,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"2025—2026 5天":[0,0,0,0,0,7,33,114,277,533,749,926,1057,1122,976,901,756,634,540,402,300,220,163,104,69,37,30,20,13,8,5,1,1,1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"t":[18.072,16.281,15.518,15.314,15.195,15.157,14.911,14.719,14.529,14.482,14.064,13.806,13.639,13.618,13.505,13.481,13.326,13.252,12.965,12.721,12.662,12.636,12.475,12.468,12.272,12.134,12.066,12.0,11.876,11.837,11.705,11.526,11.464,11.346,11.274,11.185,11.065,10.944,10.856,10.821,10.762,10.52,10.454,10.438,10.192,10.152,10.139,9.959,9.831,9.787,9.703,9.652,9.629,9.542,9.532,9.509,9.255,9.066,8.994,8.857,8.85,8.833,8.816,8.616,8.45,8.339,8.04,7.763,7.678,7.643,7.635,7.4,7.376,7.341,7.147,6.64,6.578,6.554,6.316,6.219,6.191,6.085,6.04,5.968,5.888,5.53,5.436,5.406,5.398,5.372,5.253,4.856,4.682,4.652,3.64,3.64,3.576,3.358,2.842,1.35]},THR=6.946;
+const tr=(id,r,hi)=>$(id).innerHTML=r.map((x,i)=>`<tr${i==hi?' class="hi"':''}>${x.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('');
+
+tr('tb',[["C++ 直接写，单线程", "0.60", "1.9 小时 *", "—", "1"], ["C++ + AVX2 + 缓存分块", "6.35", "10.9 分钟 *", "10.6 倍", "11 倍"], ["再加 OpenMP 多线程", "37", "112 秒", "5.8 倍", "62 倍"], ["CUDA 直接写", "91", "45 秒 *", "2.5 倍", "153 倍"], ["CUDA 共享内存分块", "182", "23 秒", "2.0 倍", "305 倍"], ["CUDA 寄存器分块", "314", "13.2 秒", "1.7 倍", "526 倍"]],5);tr('tr',[["2012—2024，1 天收益", "2.3", "4.0", "100", "100"], ["2012—2024，5 天收益", "4.3", "7.3", "100", "100"], ["2025—2026，1 天收益", "1.9", "3.3", "97", "94"], ["2025—2026，5 天收益", "3.9", "6.9", "99", "75"]],3);
+const LD=[["NumPy，逐个计算", 198128.52, 0, 1, "55 小时"], ["C++ 直接写，单线程", 6940.3, 0, 1, "1.9 小时"], ["C++ + AVX2 + 缓存分块", 653.04, 0, 1, "10.9 分钟"], ["NumPy，矩阵乘法", 381.14, 0, 1, "6.4 分钟"], ["再加 OpenMP 多线程", 112.04, 0, 0, "112 秒"], ["CUDA 直接写", 45.44, 1, 1, "45 秒"], ["CUDA 共享内存分块", 22.74, 1, 0, "23 秒"], ["CUDA 寄存器分块", 13.19, 1, 0, "13.2 秒"]],PS=[[1, 12.03, 9.71], [4, 48.23, 37.38], [20, 210.04, 110.12], [100, 283.38, 172.84], [400, 309.15, 197.21], [1000, 315.47, 175.1], [4000, 284.53, 153.35]],TH=[[1, 6.35], [2, 10.5], [4, 19.27], [8, 31.44], [12, 37.8], [16, 41.88], [24, 30.34], [32, 32.29]];
+
+const ladder=W=>{const m=W<520,rh=m?46:34,H=LD.length*rh+26,L=m?4:188,R=78,lo=Math.log10(5),hi=Math.log10(3e5),x=s=>L+(Math.log10(s)-lo)/(hi-lo)*(W-L-R);let s='';
+for(const [v,t] of [[10,'10 秒'],[60,'1 分钟'],[600,'10 分钟'],[3600,'1 小时'],[36000,'10 小时']])if(!m||v!=600&&v!=3600)s+=`<line x1="${x(v)}" x2="${x(v)}" y1="0" y2="${H-22}" stroke="#1a2b40"/>`+T(x(v),H-5,t);
+LD.forEach((r,i)=>{const y=i*rh+(m?20:6),h=m?17:20;s+=m?T(L,y-6,r[0],'start','#dfe9f4',12.5):T(L-10,y+15,r[0],'end','#dfe9f4',13);s+=`<rect data-t="${r[0]}：${r[4]}${r[3]?'（推算）':''}" x="${L}" y="${y}" width="${Math.max(3,x(r[1])-L)}" height="${h}" rx="3" fill="${r[2]?C.in:C.base}"/>`+T(x(r[1])+7,y+h-5,r[4]+(r[3]?' *':''),'start','#dfe9f4',12.5,i==7?700:400)});return[H,s]};
+const pscale=W=>{const m=W<520,H=m?230:260,L=34,R=16,X=PS.map(r=>r[0]),x=v=>L+8+Math.log(v)/Math.log(4000)*(W-L-R-16),y=v=>14+(340-v)/340*(H-46);let s='';for(const t of[0,100,200,300])s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="${t?'#1a2b40':'#38536f'}"/>`+T(L-6,y(t)+4,t,'end');X.forEach(v=>{if(m?v!=4&&v!=400:v!=4)s+=T(x(v),H-7,v)});[[2,C.base,'共享内存'],[1,C.in,'寄存器']].forEach(q=>{s+=`<path d="M${PS.map(r=>x(r[0])+','+y(r[q[0]])).join('L')}" fill="none" stroke="${q[1]}" stroke-width="2"/>`;PS.forEach(r=>s+=`<circle data-t="${q[2]}分块，${r[0]} 组：${r[q[0]].toFixed(0)}" cx="${x(r[0])}" cy="${y(r[q[0]])}" r="4.5" fill="${q[1]}" stroke="#0b1522" stroke-width="1.5"/>`)});return[H,s]};
+const hist=W=>{const m=W<520,H=m?220:250,L=6,a=D.h['2012—2024 1天'],b=D.h['2012—2024 5天'],n=38,g=(W-12)/n,mx=Math.max(...a,...b),y=k=>20+(1-k/mx)*(H-50),X=v=>L+(v-1.5)/.25*g;let s='';[[a,C.in,'1 天'],[b,C.out,'5 天']].forEach(q=>q[0].slice(0,n).forEach((k,i)=>{if(k)s+=`<rect data-t="${q[2]}收益，|t| ${(1.5+i*.25).toFixed(2)} 到 ${(1.75+i*.25).toFixed(2)}：${k} 次" x="${L+i*g+.5}" y="${y(k)}" width="${g-1}" height="${H-30-y(k)}" fill="${q[1]}" fill-opacity=".82"/>`}));for(let v=2;v<=10;v+=2)s+=T(X(v),H-10,v);s+=`<line x1="${X(1.96)}" x2="${X(1.96)}" y1="4" y2="${H-30}" stroke="#dfe9f4" stroke-dasharray="4 3"/>`+T(X(1.96)+6,14,'1.96','start','#dfe9f4',12.5);return[H,s]};
+const rank=W=>{const m=W<520,H=m?220:250,L=28,R=6,n=D.t.length,g=(W-L-R)/n,y=v=>12+(19-v)/19*(H-34);let s='';for(const t of[0,5,10,15])s+=`<line x1="${L}" x2="${W-R}" y1="${y(t)}" y2="${y(t)}" stroke="${t?'#1a2b40':'#38536f'}"/>`+T(L-6,y(t)+4,t,'end');D.t.forEach((v,i)=>s+=`<rect data-t="第 ${i+1} 名：${v.toFixed(1)}" x="${L+i*g}" y="${y(v)}" width="${Math.max(1,g-1)}" height="${y(0)-y(v)}" fill="${v>THR?C.in:C.base}"/>`);s+=`<line x1="${L}" x2="${W-R}" y1="${y(THR)}" y2="${y(THR)}" stroke="#5be5fb" stroke-width="1.5"/>`+T(W-R,y(THR)-7,'严格门槛 '+THR.toFixed(1),'end','#5be5fb',13,600);return[H,s]};
+const charts={ladder,pscale,threads:vbars(TH.map(r=>[r[0]+'',r[1]]),[['十亿对/秒',C.base]],0),hist,rank};
+const draw=el=>{const W=el.clientWidth;if(W<120||el._w==W)return;el._w=W;const[H,s]=charts[el.id](W);el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" height="${H}">${s}</svg>`};
+const ro=new ResizeObserver(es=>es.forEach(e=>draw(e.target)));Object.keys(charts).forEach(k=>{draw($(k));ro.observe($(k))});
+}
+</script>
+</body></html>
