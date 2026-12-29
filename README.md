@@ -11,7 +11,7 @@
 
 ## 项目 Projects
 
-[查看全部项目目录 →](https://bowang999.github.io/Bowang999/)
+[查看全部研究记录 →](https://bowang999.github.io/Bowang999/)
 
 - [A 股因子研究：因子手记](https://bowang999.github.io/factor-atlas/)
 - [美股日内因子研究](https://bowang999.github.io/us-intraday-alpha/)
