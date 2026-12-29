@@ -1,0 +1,5 @@
+data/raw/*
+!data/raw/README.md
+work/
+logs/
+__pycache__/

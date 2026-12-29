@@ -1,0 +1,9 @@
+item,share
+declined: FICO below the approved range,0.583036341100478
+declined: DTI above the approved range,0.22986694971901903
+declined: inside the approved range on all three,0.2683746099352719
+"approval rate, all applications",0.15067043250028528
+"approval rate, inside the approved range",0.39676551493294204
+range limit: fico,660.0
+range limit: dti,34.2599983215332
+range limit: loan_amnt,35000.0

@@ -18,3 +18,4 @@
 - [国内商品期货 CTA 策略研究](https://bowang999.github.io/Bowang999/cta/)
 - [股指期权波动率与相对价值研究](https://bowang999.github.io/Bowang999/options/)
 - [机器学习收益预测与投资组合优化](https://bowang999.github.io/CSI300-ML-Quant/)
+- [消费信贷全流程风控建模](credit-risk-lendingclub)
