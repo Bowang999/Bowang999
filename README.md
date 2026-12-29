@@ -16,4 +16,5 @@
 - [A 股因子研究：因子手记](https://bowang999.github.io/factor-atlas/)
 - [美股日内因子研究](https://bowang999.github.io/us-intraday-alpha/)
 - [国内商品期货 CTA 策略研究](https://bowang999.github.io/Bowang999/cta/)
+- [股指期权波动率与相对价值研究](https://bowang999.github.io/Bowang999/options/)
 - [机器学习收益预测与投资组合优化](https://bowang999.github.io/CSI300-ML-Quant/)
