@@ -1,0 +1,13 @@
+﻿case,stratum_template,status_template,status_llm,facts_ok_template,facts_ok_llm,key_covered_template,key_covered_llm,key_total_template,n_issues_template,n_issues_llm,tool_calls_template,tool_calls_llm,seconds_llm
+HI-Small-4724669,一般告警,insufficient_evidence,insufficient_evidence,3,2,1,1,1,0,2,8,6,253.71
+HI-Small-4901545,一般告警,ok,insufficient_evidence,5,1,1,1,1,0,3,8,6,185.51
+HI-Small-5020997,一般告警,ok,insufficient_evidence,4,3,2,2,2,0,2,7,6,184.87
+HI-Small-5038372,一般告警,insufficient_evidence,insufficient_evidence,3,1,1,1,1,0,3,8,6,177.52
+HI-Small-4827112,一般告警,ok,insufficient_evidence,5,5,1,1,1,0,0,8,7,231.38
+HI-Small-4967623,一般告警,ok,insufficient_evidence,6,1,1,1,1,0,2,8,6,186.27
+HI-Small-3683943,一般告警,ok,insufficient_evidence,6,2,1,1,1,0,2,8,6,181.21
+HI-Small-1191349,一般告警,ok,insufficient_evidence,6,4,1,1,1,0,2,8,6,187.61
+HI-Small-2825555,一般告警,insufficient_evidence,insufficient_evidence,4,1,1,1,1,0,2,8,7,197.65
+HI-Small-4737309,一般告警,ok,insufficient_evidence,7,10,1,1,1,0,0,8,8,264.6
+HI-Small-3201427,一般告警,ok,insufficient_evidence,7,3,1,1,1,0,1,8,7,201.36
+HI-Small-3133026,一般告警,ok,insufficient_evidence,7,7,1,1,1,0,2,8,7,213.55

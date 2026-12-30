@@ -1,0 +1,3 @@
+﻿rule,first_quarter,visible_from
+分数 PSI > 0.1,从未触发,放款当季
+早期坏账 实际/预期 > 1.2,2015Q4,2017Q2

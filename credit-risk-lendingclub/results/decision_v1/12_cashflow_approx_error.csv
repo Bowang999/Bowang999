@@ -1,0 +1,2 @@
+﻿sample,loans,actual_interest_musd,approx_interest_musd,total_error_pct,median_abs_error_usd,corr
+训练期正常贷款,150484,321.8269891765747,323.33300294603725,0.004679575735135862,2.8065020793217172,0.9978954243796828

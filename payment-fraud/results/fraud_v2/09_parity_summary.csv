@@ -1,0 +1,10 @@
+﻿item,value
+replayed_events,590540.0
+compared_events,118108.0
+replay_seconds,23.4
+events_per_second_state_only,25241.0
+max_abs_score_diff,2.9798264522540308e-08
+share_score_diff_gt_1e6,0.0
+decision_mismatch,0.0
+entities,220019.0
+peak_rss_mb,1953.0

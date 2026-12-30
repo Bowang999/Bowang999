@@ -1,0 +1,8 @@
+﻿check,passed,rows
+model_data id 唯一,True,1464832
+scores id 唯一,True,1464832
+scores_final id 唯一,True,545779
+scores 与 model_data 的 id 完全一致,True,1464832
+scores_final 覆盖且只覆盖 train/valid/test,True,545779
+按 id 连接后切分标签一致,True,1464832
+按 id 连接后 bad 一致,True,1464832

@@ -1,0 +1,5 @@
+{
+ "selection": "2014Q4 对数损失最小",
+ "price_blind": "blend_clean|platt",
+ "price_aware": "blend_clean|platt_price"
+}

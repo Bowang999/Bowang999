@@ -1,0 +1,16 @@
+﻿feature,gain_share
+fmt,0.1663
+pair_n,0.1021
+pair_gap,0.0964
+s_amt_ratio,0.0621
+s_out_gap,0.0384
+amt_log,0.037
+ach_comp_s,0.0366
+s_pass_last,0.0365
+s_in_n,0.0336
+all_d_fanin,0.0286
+s_out_samecur_n,0.0271
+d_in_gap,0.0257
+s_in_gap,0.0252
+d_amt_ratio,0.0199
+s_out_n24,0.0158

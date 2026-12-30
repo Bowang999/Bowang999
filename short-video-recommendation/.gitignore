@@ -1,0 +1,7 @@
+data/
+cache/
+logs/
+results/smoke/
+configs/smoke.json
+__pycache__/
+.pytest_cache/

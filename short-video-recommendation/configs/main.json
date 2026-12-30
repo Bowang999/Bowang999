@@ -1,0 +1,29 @@
+{
+  "run_id": "r1_1k",
+  "seed": 42,
+  "suffix": "1k",
+  "day0": "2022-04-08",
+  "train_days": [0, 13],
+  "valid_days": [14, 20],
+  "test_days": [21, 30],
+  "rank_fit_days": [7, 13],
+  "recall": {
+    "k_list": [20, 50, 100],
+    "slots": 100,
+    "tune_user_mod": 1,
+    "tune_days": [18, 19, 20],
+    "pop_windows": [1, 3, 7],
+    "cf_alpha": [0.3, 0.5, 0.7],
+    "cf_hist_len": 200,
+    "cf_half_life": [3.0, 1000.0],
+    "author_half_life": [3.0, 7.0]
+  },
+  "tower": {"dim": 32, "hist_len": 50, "epochs": 3, "batch": 2048, "lr": 0.003, "tau": 0.1,
+            "min_video_freq": 3, "min_author_freq": 3, "fit_days": [3, 13], "max_pos": 1200000, "logq": true},
+  "rank": {"max_fit_rows": 1500000, "max_valid_rows": 600000,
+           "lgb": {"num_leaves": 127, "learning_rate": 0.08, "min_data_in_leaf": 200, "feature_fraction": 0.8, "lambda_l2": 5.0},
+           "lgb_rounds": 600,
+           "din": {"dim": 16, "hist_len": 30, "epochs": 2, "batch": 4096, "lr": 0.002, "seeds": [1, 2, 3]}},
+  "rerank": {"topn": 10, "mmr_lambda": [1.0, 0.9, 0.8, 0.7, 0.5], "author_cap": [1, 2], "max_ndcg_loss": 0.05},
+  "bootstrap": 1000
+}

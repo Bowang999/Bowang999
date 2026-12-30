@@ -13,6 +13,8 @@
 
 [查看全部研究记录 →](https://bowang999.github.io/Bowang999/)
 
+**量化研究**
+
 - [A 股因子研究：因子手记](https://bowang999.github.io/factor-atlas/)
 - [美股日内因子研究](https://bowang999.github.io/us-intraday-alpha/)
 - [国内商品期货 CTA 策略研究](https://bowang999.github.io/Bowang999/cta/)
@@ -20,4 +22,15 @@
 - [国债收益率曲线与国债期货研究](https://bowang999.github.io/Bowang999/rates/)
 - [GPU 加速的因子打乱检验](https://bowang999.github.io/Bowang999/gpu/)
 - [机器学习收益预测与投资组合优化](https://bowang999.github.io/CSI300-ML-Quant/)
-- [消费信贷全流程风控建模](credit-risk-lendingclub)
+
+**金融科技**
+
+- [消费信贷风险建模与放款决策](https://bowang999.github.io/Bowang999/credit-risk-lendingclub/)
+- [支付反欺诈与实时决策](https://bowang999.github.io/Bowang999/payment-fraud/)
+- [反洗钱监测与调查助手](https://bowang999.github.io/Bowang999/anti-money-laundering/)
+
+**互联网**
+
+- [中文评论内容审核](https://bowang999.github.io/Bowang999/content-review/)
+- [点评平台异常评论识别](https://bowang999.github.io/Bowang999/community-risk/)
+- [短视频个性化推荐系统](https://bowang999.github.io/Bowang999/short-video-recommendation/)

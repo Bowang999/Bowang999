@@ -1,0 +1,19 @@
+{
+  "_note": "决策层的全部假设。带 scenario_ 的是情景参数（人为设定，不是从数据估计的）；其余在看 2015 年结果之前定下。",
+  "seed": 20261230,
+  "experiment": "decision_v1",
+  "calib_months": ["2014-07", "2014-09"],
+  "policy_months": ["2014-10", "2014-12"],
+  "inner_fit_end": "2014-02",
+  "n_rate_bins": 5,
+  "scenario_funding_cost_annual": 0.04,
+  "scenario_servicing_annual": 0.005,
+  "scenario_fixed_cost_per_loan": 30.0,
+  "scenario_months_to_chargeoff": 5,
+  "main_budget_share": 0.80,
+  "main_loss_cap_ratio": 0.85,
+  "budget_grid": [0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+  "loss_cap_grid": [0.6, 0.7, 0.8, 0.85, 0.9, 1.0],
+  "bootstrap": 500,
+  "smoke_fraction": 0.05
+}

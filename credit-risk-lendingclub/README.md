@@ -1,5 +1,7 @@
 # Consumer credit risk, end to end (Lending Club 2007–2018)
 
+中文项目网页：<https://bowang999.github.io/Bowang999/credit-risk-lendingclub/>
+
 Four questions about an application score, answered on public loan-level data:
 
 1. Does the model still rank borrowers a year after it was trained? (out-of-time validation, scorecard vs LightGBM vs the lender's own grade)
@@ -33,9 +35,32 @@ src/04_strategy.py           cut-offs chosen on validation, profit on test
 src/05_monitoring.py         PSI by quarter, vintage curves, early-default ranking
 src/06_reject_inference.py   approved vs declined applicants, IPW and fuzzy augmentation
 src/07_figures.py            three figures
-results/      tables (csv) and figures
+src/09-16                    decision layer; shared functions in src/decision_lib.py
+configs/      decision-layer assumptions (json)
+tests/        regression tests
+results/      tables (csv) and figures; decision_v1/ holds steps 09-16
 docs/         design and results
 ```
+
+## Decision layer (steps 09-16)
+
+Steps 09-16 add calibrated default probabilities, an explicit expected-return model, budget-constrained loan selection, a pricing simulation and same-age monitoring. They write to `results/decision_v1/` and leave the tables of steps 02-08 untouched.
+
+```
+python run_all.py --smoke            # 5% sample, end to end
+python run_all.py --group decision   # steps 09-16
+python -m pytest -q
+```
+
+Replay of 2015 loans, each month limited to 80% of requested capital, economic profit after an ASSUMED 4% funding cost, 0.5% servicing and USD 30 per loan:
+
+| Policy | Bad rate | Planned profit (USD m) | Realised profit (USD m) |
+|---|---|---|---|
+| Random, same budget (expected value) | 14.9% | - | 10.9 |
+| Lowest calibrated PD first | 11.2% | 71.9 | 41.6 |
+| Highest expected return first | 13.6% | 86.9 | 38.0 |
+
+Ranking by expected return looks better on paper and does worse in replay, because losses on high-rate loans are underestimated and the ranking selects exactly those loans. With a 6% funding cost the order reverses. Full report (Chinese): `docs/决策优化研究报告.md`.
 
 ## Headline results (2015 out-of-time test, 282,787 loans)
 

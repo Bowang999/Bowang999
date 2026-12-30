@@ -1,0 +1,2 @@
+{"run_id": "t1", "seed": 42, "aug_seeds": [43, 44, 45], "split": {"fit": 0.8, "valid": 0.1, "calib": 0.1}, "review_rates": [0.05, 0.10, 0.20], "llm_rate": 0.10,
+ "human_acc": [1.0, 0.95, 0.9, 0.8], "auto_precision": 0.95, "bootstrap": 1000, "near_dup_jaccard": 0.7}

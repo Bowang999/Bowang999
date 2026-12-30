@@ -1,0 +1,20 @@
+{
+  "_note": "交易反欺诈升级（第 6–11 步）的全部设置。cost_ 开头的是业务情景假设，不是从数据估计的。",
+  "seed": 42,
+  "split_fractions": [0.60, 0.70, 0.80],
+  "windows_sec": {"1h": 3600, "24h": 86400, "7d": 604800},
+  "seq_lengths": [5, 10, 20],
+  "min_category_count": 50,
+  "topk_rates": [0.01, 0.02, 0.05],
+  "cost_loss_fraction": 1.0,
+  "cost_chargeback_fee": 15.0,
+  "cost_margin": 0.03,
+  "cost_false_block_friction": 10.0,
+  "cost_review": 3.0,
+  "review_sensitivity": 0.90,
+  "review_specificity": 0.97,
+  "review_capacity_share": 0.02,
+  "capacity_grid": [0.0, 0.005, 0.01, 0.02, 0.05, 0.10],
+  "review_quality_grid": [[0.7, 0.90], [0.8, 0.95], [0.9, 0.97], [1.0, 1.0]],
+  "smoke_rows": 60000
+}

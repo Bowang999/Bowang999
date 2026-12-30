@@ -1,0 +1,2 @@
+﻿mode,model,cases,fact_accuracy,facts,valid_citation_rate,citations,key_evidence_coverage,key_evidence,unsupported_statement_rate,unsupported,aggregates_supported,correct_refusal,wrong_refusal,failed_reports,mean_tool_calls,mean_seconds,max_seconds,completed
+llm,qwen2.5:7b,24,1.0,58/58,0.9642857142857143,162/168,0.92,23/25,0.375,9/24,10/43,6/6,18/18,0,6.541666666666667,191.23625,264.6,24/24

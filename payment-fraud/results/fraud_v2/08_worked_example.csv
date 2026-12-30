@@ -1,0 +1,14 @@
+﻿item,value
+TransactionID,3459520
+amount,1090.0
+raw_score,0.025636889040470123
+p,0.029409225912380637
+loss_if_fraud_passed,1105.0
+loss_if_good_blocked,42.699999999999996
+cost_pass,32.497194633180605
+cost_review,7.493046244924302
+cost_block,41.44422605354134
+saving_vs_best_non_review,25.004148388256304
+lam,9.462359733665203
+action,review
+is_fraud_label,0

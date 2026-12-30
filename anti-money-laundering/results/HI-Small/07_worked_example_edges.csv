@@ -1,0 +1,5 @@
+﻿role,transaction_id,time,from_account,to_account,amt_paid,currency
+目标交易,HI-Small-4723784,2022-09-10 05:55,0249118|812D1A650,0119|81235E8B0,55163.91,Saudi Riyal
+快照内收款方的 ACH 下游（每个对手取最近一笔）,HI-Small-1916109,2022-09-04 16:42,0119|81235E8B0,0148389|811EDAA30,26581.41,Saudi Riyal
+快照内收款方的 ACH 下游（每个对手取最近一笔）,HI-Small-3132959,2022-09-06 17:54,0119|81235E8B0,0249176|81235EC40,8812.42,Saudi Riyal
+快照内收款方的 ACH 下游（每个对手取最近一笔）,HI-Small-4269459,2022-09-09 19:06,0119|81235E8B0,0118|811A67510,48126.43,Saudi Riyal

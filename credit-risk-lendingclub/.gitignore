@@ -1,5 +1,8 @@
-data/raw/*
-!data/raw/README.md
+data/raw/
 work/
-logs/
 __pycache__/
+.pytest_cache/
+.venv/
+logs/
+results/_baseline_snapshots/
+results/smoke_*/

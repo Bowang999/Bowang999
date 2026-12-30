@@ -1,0 +1,19 @@
+{
+  "_note": "全部设置在看测试期标签之前定下。时间单位：分钟，从 2022-09-01 00:00 起算。",
+  "seed": 7,
+  "dataset": "LI-Small",
+  "raw_file": "data/raw/LI-Small_Trans.csv",
+  "primary_days": 10,
+  "train_days": [2, 6],
+  "valid_days": [7, 7],
+  "test_days": [8, 10],
+  "snapshot_hours": 6,
+  "graph_windows_hours": [72, 0],
+  "train_neg_per_day": 120000,
+  "daily_alerts": [100, 500, 1000],
+  "primary_k": 500,
+  "hub_degree_cap": 300,
+  "gnn": {"neighbors": 10, "hidden": 64, "epochs": 12, "patience": 3, "neg_per_pos": 60, "batch": 1024, "lr": 0.002},
+  "agent": {"n_alerts": 24, "max_hops": 3, "max_rows": 40, "max_calls": 8, "lookback_hours": 168,
+            "ollama_url": "http://127.0.0.1:11434", "model": "qwen2.5:7b", "timeout_sec": 180}
+}

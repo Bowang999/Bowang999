@@ -1,0 +1,18 @@
+步骤,秒,设备
+t01 核对,5,Linux 2核
+t02 鲁棒性,165,Linux 2核
+t03 校准,0,Linux 2核
+t04 分流,2,Linux 2核
+t09 图表,1,Linux 2核
+t01 核对,5,Linux 2核
+t01 核对,5,Linux 2核
+t02 鲁棒性,158,Linux 2核
+t03 校准,0,Linux 2核
+t04 分流,2,Linux 2核
+t09 图表,0,Linux 2核
+t06 raw cuda,492,Windows 32核
+t06 norm cuda,494,Windows 32核
+t06 aug cuda,720,Windows 32核
+t06 both cuda,666,Windows 32核
+t05 qwen2.5:7b,6439,Windows 32核
+t07 汇总,1,Windows 32核

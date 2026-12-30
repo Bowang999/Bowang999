@@ -1,0 +1,8 @@
+﻿item,counted_by_hand_rule,feature_table,match
+此前同一付款方付给同一收款方的笔数 pair_n,0,0.0,True
+付款方此前转出笔数 s_out_n,3,3.0,True
+付款方此前转入笔数 s_in_n,22,22.0,True
+收款方此前转入笔数 d_in_n,4,4.0,True
+快照内 ACH：付款方的上游账户数 ach_s_fanin,0,0.0,True
+快照内 ACH：收款方的下游账户数 ach_d_fanout,3,3.0,True
+快照内 ACH：收款方→x→y→付款方 的路径数 ach_cycle4,0,0.0,True

@@ -1,0 +1,14 @@
+{
+  "pop_window": 1,
+  "cf_alpha": 0.5,
+  "cf_half_life": 3.0,
+  "cf_min_pos": 5,
+  "author_half_life": 7.0,
+  "tower_min_exp": 30,
+  "weights": {
+    "热门": 2,
+    "ItemCF": 1,
+    "作者": 1,
+    "双塔": 0
+  }
+}

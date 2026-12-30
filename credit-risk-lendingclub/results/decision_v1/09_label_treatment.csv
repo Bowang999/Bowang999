@@ -1,0 +1,14 @@
+﻿split,loan_status,loans,treatment
+monitor,Charged Off,73936,坏 bad=1
+monitor,Current,515071,未结清：不进入建模，只在 monitor 出现
+monitor,Default,23,坏 bad=1
+monitor,Fully Paid,312196,好 bad=0
+monitor,In Grace Period,4234,未结清：不进入建模，只在 monitor 出现
+monitor,Late (16-30 days),2273,未结清：不进入建模，只在 monitor 出现
+monitor,Late (31-120 days),11320,未结清：不进入建模，只在 monitor 出现
+test,Charged Off,42089,坏 bad=1
+test,Fully Paid,240698,好 bad=0
+train,Charged Off,21893,坏 bad=1
+train,Fully Paid,150484,好 bad=0
+valid,Charged Off,12800,坏 bad=1
+valid,Fully Paid,77815,好 bad=0
