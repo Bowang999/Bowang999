@@ -1,0 +1,5 @@
+﻿row_sampling,column_sampling,windows_vs_linux_first5_max_diff,linux_1_vs_4_threads_max_diff,windows_1_vs_4_threads_max_diff,windows_repeat_same
+1.0,1.0,0.0,0.0,0.0,True
+0.8,1.0,0.026543349027633667,0.0,0.053721100091934204,True
+1.0,0.5,0.024873703718185425,0.0,0.0,True
+0.8,0.5,0.02681976556777954,0.0,0.04730883240699768,True

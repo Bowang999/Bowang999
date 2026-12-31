@@ -15,6 +15,12 @@ for _d in (OUT,CACHE):_d.mkdir(parents=True,exist_ok=True)
 TERM_M=36
 def save(df,name,index=False):
     df.to_csv(OUT/name,index=index,encoding='utf-8-sig');return df
+# Windows 上 LightGBM 自己读写文件时不认识中文路径，所以由 Python 读写文件内容
+def save_booster(m,path):
+    with open(path,'w',encoding='utf-8',newline='\n') as f:f.write(m.model_to_string())
+def load_booster(path):
+    import lightgbm as lgb
+    with open(path,encoding='utf-8') as f:return lgb.Booster(model_str=f.read())
 def load_loans(columns=None,splits=('train','valid','test')):
     d=pd.read_parquet(WORK/'model_data.parquet',columns=columns,filters=[('split','in',list(splits))]).reset_index(drop=True)
     if SMOKE:                                   # 烟雾测试：按 id 哈希抽样，各切分同比例

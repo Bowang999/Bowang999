@@ -66,7 +66,7 @@ def lgbm(name, X, cols, cats, y, seg, spw=1.0):
     p = np.full(len(y), np.nan, "float32")
     p[seg > 0] = m.predict(X.loc[seg > 0, cols], num_iteration=m.best_iteration)
     np.save(f, p)
-    m.save_model(str(CACHE / f"model_{name}.txt"), num_iteration=m.best_iteration)
+    save_booster(m, CACHE / f"model_{name}.txt", m.best_iteration)
     json.dump(dict(name=name, features=len(cols), cols=cols, best_iter=m.best_iteration, scale_pos_weight=spw, seconds=round(time.time() - t, 1)), open(CACHE / f"meta_{name}.json", "w"))
     print(f"[{name}] 特征 {len(cols)} 轮数 {m.best_iteration} 验证 AP {AP(y[va], p[va]):.4f} 用时 {time.time()-t:.0f}s", flush=True)
 
@@ -108,7 +108,7 @@ def nets():
                 h = s.rnn(x)[0][:, -1] * mask.any(1, keepdim=True)
             else:                                          # 当前交易做查询位，因此没有历史也不会出现全遮罩
                 x = torch.cat([x, s.cls(c).unsqueeze(1)], 1) + s.pos
-                pad = torch.cat([~mask, torch.zeros(len(x), 1, dtype=torch.bool)], 1)
+                pad = torch.cat([~mask, torch.zeros(len(x), 1, dtype=torch.bool, device=x.device)], 1)
                 h = s.enc(x, src_key_padding_mask=pad)[:, -1]
             return s.out(torch.cat([c, h], 1)).squeeze(1)
     return torch, Net

@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
-"""交易反欺诈升级（第 6–11 步）的公共库：时间切分、严格历史特征（离线向量化 + 在线逐笔）、序列索引、指标。
+"""第 6–12 步的公共库：时间切分、严格历史特征（离线向量化 + 在线逐笔）、序列索引、指标。
 
 时间规则只有一条：目标交易 t 的历史特征只使用时间戳严格小于 t 的事件，窗口为 [t-w, t)。
-同一时间戳的交易互相看不到；离线与在线实现同一套定义，由 tests/ 与第 10 步核对。
+同一时间戳的交易互相看不到；离线与在线实现同一套定义，由 tests/ 与第 9 步核对。
 uid = card1 + addr1 + (交易日 - D1) 只是代理标识，不是真实用户；addr1 或 D1 缺失时没有 uid，按冷启动处理。
 """
 import json
@@ -13,12 +13,12 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
 
-from config import IEEE_DIR, RESULTS, ROOT
+from config import CACHE_ROOT, RESULTS, ROOT, find_csv
 
 CFG = json.load(open(ROOT / "configs" / "fraud_v2.json", encoding="utf-8"))
 SMOKE = os.environ.get("FRAUD_SMOKE") == "1"
 OUT = RESULTS / ("fraud_v2_smoke" if SMOKE else "fraud_v2")
-CACHE = ROOT / "cache" / ("smoke" if SMOKE else "full")
+CACHE = CACHE_ROOT / ("smoke" if SMOKE else "full")
 for _d in (OUT, CACHE):
     _d.mkdir(parents=True, exist_ok=True)
 
@@ -42,14 +42,27 @@ HIST = (["u_known", "u_n", "u_amt_mean", "u_amt_std", "u_amt_ratio", "u_gap", "u
         + ["d_known", "d_n", "d_gap", "d_n_uid", "d_n_card1", "d_n_24h", "e_n_24h"])
 
 
+# ------------------------------------------------------------------ LightGBM 模型文件
+# Windows 上 LightGBM 自己读写文件时不认识中文路径，所以由 Python 读写文件内容。
+def save_booster(m, path, num_iteration=None):
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(m.model_to_string(num_iteration=num_iteration))
+
+
+def load_booster(path):
+    import lightgbm as lgb
+    with open(path, encoding="utf-8") as f:
+        return lgb.Booster(model_str=f.read())
+
+
 # ------------------------------------------------------------------ 数据
 def load_raw():
     f = CACHE / "raw.parquet"
     if f.exists():
         return pd.read_parquet(f)
-    tr = next(IEEE_DIR.rglob("train_transaction.csv"))
+    tr = find_csv("train_transaction.csv")
     df = pd.read_csv(tr, usecols=BASE, nrows=CFG["smoke_rows"] if SMOKE else None)
-    idf = pd.read_csv(next(IEEE_DIR.rglob("train_identity.csv")))
+    idf = pd.read_csv(find_csv("train_identity.csv"))
     idf.columns = [c.replace("-", "_") for c in idf.columns]
     assert df.TransactionID.is_unique and idf.TransactionID.is_unique, "主键重复"
     n = len(df)

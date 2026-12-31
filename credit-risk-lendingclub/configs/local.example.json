@@ -1,0 +1,5 @@
+{
+  "data_dir": "data/raw",
+  "work_dir": "work",
+  "results_dir": "results"
+}

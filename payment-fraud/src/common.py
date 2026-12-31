@@ -1,47 +1,11 @@
 # -*- coding: utf-8 -*-
-"""数据读取与通用评估指标。"""
+"""通用评估指标与 JSON 读写。"""
 import json
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 from sklearn.metrics import (average_precision_score, f1_score, precision_score,
                              recall_score, roc_auc_score, roc_curve)
-
-from config import COLD_DIR
-
-TEXT_CANDIDATES = ["TEXT", "text", "Text", "content", "sentence", "comment"]
-LABEL_CANDIDATES = ["label", "Label", "labels"]
-
-
-def _pick(cols, candidates, what):
-    for c in candidates:
-        if c in cols:
-            return c
-    raise KeyError(f"找不到{what}列，现有列：{list(cols)}")
-
-
-def _find_csv(name: str) -> Path:
-    hits = sorted(COLD_DIR.rglob(name))
-    if not hits:
-        raise FileNotFoundError(
-            f"在 {COLD_DIR} 下找不到 {name}。请把 COLDataset 里的 train.csv/dev.csv/test.csv 放进 data/COLD/")
-    return hits[0]
-
-
-def load_cold():
-    """返回 {'train': df, 'dev': df, 'test': df}，统一为 text / label 两列（label: 1=冒犯/违规, 0=安全）。"""
-    out = {}
-    for split in ("train", "dev", "test"):
-        df = pd.read_csv(_find_csv(f"{split}.csv"))
-        tcol = _pick(df.columns, TEXT_CANDIDATES, "文本")
-        lcol = _pick(df.columns, LABEL_CANDIDATES, "标签")
-        d = pd.DataFrame({"text": df[tcol].astype(str).str.strip(), "label": df[lcol].astype(int)})
-        if "topic" in df.columns:
-            d["topic"] = df["topic"].astype(str)
-        d = d[d["text"].str.len() > 0].reset_index(drop=True)
-        out[split] = d
-    return out
 
 
 def ks_stat(y, p):

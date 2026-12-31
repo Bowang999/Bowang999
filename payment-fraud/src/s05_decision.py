@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""第 5 步：决策层——模型分数分三档：自动处置 / 送人审 / 放行。
+"""第 5 步（早期版本）：分数分三档——自动拦截 / 送人审 / 放行。
 
 阈值都在验证集上选，测试集只用来报告：
   t_high：自动处置的精确率 >= 目标（控制误杀）——取满足条件的最低分数线；
@@ -9,7 +9,7 @@
 """
 import numpy as np
 
-from common import load_json, save_json
+from common import save_json
 from config import DECISION_TARGETS, RESULTS
 
 
@@ -50,62 +50,35 @@ def route_report(y, p, t_high, t_low):
 
 
 def main():
-    res = {}
-    cands = [("content", "probs_bert_robust.npz"), ("content", "probs_bert_raw.npz"),
-             ("fraud", "probs_fraud.npz")]
-    done = set()
-    for kind, fn in cands:
-        path = RESULTS / fn
-        if kind in done or not path.exists():
-            continue
-        z = np.load(path)
-        dev, dev_y, te, te_y = z["dev"], z["dev_y"].astype(int), z["test"], z["test_y"].astype(int)
-        tg = DECISION_TARGETS[kind]
-        th, tl = pick_thresholds(dev_y, dev, tg["auto_precision"], tg["pass_recall"])
-        rep = {"source": fn, "targets": tg, "t_high": th, "t_low": tl,
-               "valid": route_report(dev_y, dev, th, tl), "test": route_report(te_y, te, th, tl)}
-        # 敏感性：不同目标下的人审量
-        sens = []
-        for ap_ in (0.90, 0.95, 0.98) if kind == "content" else (0.6, 0.7, 0.8, 0.9):
-            for pr in (0.90, 0.95, 0.98) if kind == "content" else (0.7, 0.8, 0.9):
-                a, b = pick_thresholds(dev_y, dev, ap_, pr)
-                r = route_report(te_y, te, a, b)
-                sens.append({"auto_precision_target": ap_, "recall_target": pr,
-                             **{k: r[k] for k in ("auto_share", "auto_precision", "review_share",
-                                                  "final_recall")}})
-        rep["sensitivity"] = sens
-        # 验证集与测试集分布不一致时（COLD 的 dev 与 train 同源，test 是另外标注的），
-        # 用测试集随机一半做阈值校准、另一半评估——相当于上线前用少量线上标注样本重新校准阈值
-        rng = np.random.default_rng(0)
-        perm = rng.permutation(len(te_y))
-        cal, ev = perm[: len(perm) // 2], perm[len(perm) // 2:]
-        ch, cl = pick_thresholds(te_y[cal], te[cal], tg["auto_precision"], tg["pass_recall"])
-        rep["recalibrated_on_half_test"] = {"t_high": ch, "t_low": cl,
-                                            "calib_half": route_report(te_y[cal], te[cal], ch, cl),
-                                            "eval_half": route_report(te_y[ev], te[ev], ch, cl)}
-        res[kind] = rep
-        done.add(kind)
-        t = rep["test"]
-        print(f"[{kind}] 来源 {fn}  t_high={th:.3f} t_low={tl:.3f}")
-        print(f"   测试集：自动处置 {t['auto_share']:.1%}（精确率 {t['auto_precision']}），"
-              f"人审 {t['review_share']:.1%}，放行 {t['pass_share']:.1%}，最终召回 {t['final_recall']:.1%}，"
-              f"人审量比全量人审减少 {t['review_volume_saved_vs_full_review']:.1%}")
-        e = rep["recalibrated_on_half_test"]["eval_half"]
-        print(f"   用一半测试集重新校准阈值后（另一半评估）：自动处置 {e['auto_share']:.1%}（精确率 {e['auto_precision']}），"
-              f"人审 {e['review_share']:.1%}，最终召回 {e['final_recall']:.1%}")
-
-    # 大模型 vs 微调模型（同一批抽样）
-    llm_path = RESULTS / "s03_llm.json"
-    if llm_path.exists() and "content" in res:
-        llm = load_json(llm_path)
-        z = np.load(RESULTS / res["content"]["source"])
-        idx = np.array(llm["sample_idx"])
-        from common import binary_report
-        res["llm_vs_bert_same_sample"] = {
-            "llm": llm["clean_sample"],
-            "bert": binary_report(z["test_y"][idx], z["test"][idx], float(z["threshold"]))}
-    save_json(res, RESULTS / "s05_decision.json")
-    print("完成，结果: results/s05_decision.json")
+    path = RESULTS / "probs_fraud.npz"
+    if not path.exists():
+        raise SystemExit("没有 probs_fraud.npz，请先运行第 4 步： python run_all.py --only 4 5")
+    z = np.load(path)
+    dev, dev_y, te, te_y = z["dev"], z["dev_y"].astype(int), z["test"], z["test_y"].astype(int)
+    tg = DECISION_TARGETS["fraud"]
+    th, tl = pick_thresholds(dev_y, dev, tg["auto_precision"], tg["pass_recall"])
+    rep = {"source": path.name, "targets": tg, "t_high": th, "t_low": tl,
+           "valid": route_report(dev_y, dev, th, tl), "test": route_report(te_y, te, th, tl)}
+    # 敏感性：不同目标下的人审量
+    sens = []
+    for ap_ in (0.6, 0.7, 0.8, 0.9):
+        for pr in (0.7, 0.8, 0.9):
+            a, b = pick_thresholds(dev_y, dev, ap_, pr)
+            r = route_report(te_y, te, a, b)
+            sens.append({"auto_precision_target": ap_, "recall_target": pr,
+                         **{k: r[k] for k in ("auto_share", "auto_precision", "review_share", "final_recall")}})
+    rep["sensitivity"] = sens
+    # 历史诊断：在测试期随机一半上重新定阈值、另一半评估。等于提前看了答案，不能当作上线估计
+    perm = np.random.default_rng(0).permutation(len(te_y))
+    cal, ev = perm[: len(perm) // 2], perm[len(perm) // 2:]
+    ch, cl = pick_thresholds(te_y[cal], te[cal], tg["auto_precision"], tg["pass_recall"])
+    rep["recalibrated_on_half_test"] = {"t_high": ch, "t_low": cl,
+                                        "calib_half": route_report(te_y[cal], te[cal], ch, cl),
+                                        "eval_half": route_report(te_y[ev], te[ev], ch, cl)}
+    save_json({"fraud": rep}, RESULTS / "s05_decision.json")
+    for n, t in (("测试集", rep["test"]), ("用一半测试集重新定阈值后（另一半评估）", rep["recalibrated_on_half_test"]["eval_half"])):
+        print(f"{n}：自动拦截 {t['auto_share']:.1%}（精确率 {t['auto_precision']}），人审 {t['review_share']:.1%}，最终召回 {t['final_recall']:.1%}")
+    print("完成，结果: s05_decision.json")
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ import numpy as np
 import pandas as pd
 
 from common import binary_report, recall_at_alert_rate, save_json
-from config import IEEE_DIR, RESULTS, SEED, set_seed
+from config import RESULTS, SEED, find_csv, set_seed
 
 C_COLS = [f"C{i}" for i in range(1, 15)]
 D_COLS = [f"D{i}" for i in range(1, 16)]
@@ -29,19 +29,15 @@ ID_COLS = ["TransactionID", "DeviceType", "DeviceInfo", "id_30", "id_31", "id_33
 
 
 def load(use_v):
-    tr_path = next(IEEE_DIR.rglob("train_transaction.csv"), None)
-    id_path = next(IEEE_DIR.rglob("train_identity.csv"), None)
-    if tr_path is None:
-        raise FileNotFoundError("请把 Kaggle IEEE-CIS 的 train_transaction.csv 和 train_identity.csv 放进 data/ieee-fraud/")
+    tr_path, id_path = find_csv("train_transaction.csv"), find_csv("train_identity.csv")
     cols = BASE + ([f"V{i}" for i in range(1, 340)] if use_v else [])
     df = pd.read_csv(tr_path, usecols=lambda c: c in cols)
     for c in df.columns:
         if df[c].dtype == "float64":
             df[c] = df[c].astype("float32")
-    if id_path is not None:
-        idf = pd.read_csv(id_path)
-        idf.columns = [c.replace("-", "_") for c in idf.columns]
-        df = df.merge(idf[[c for c in ID_COLS if c in idf.columns]], on="TransactionID", how="left")
+    idf = pd.read_csv(id_path)
+    idf.columns = [c.replace("-", "_") for c in idf.columns]
+    df = df.merge(idf[[c for c in ID_COLS if c in idf.columns]], on="TransactionID", how="left")
     return df.sort_values("TransactionDT").reset_index(drop=True)
 
 

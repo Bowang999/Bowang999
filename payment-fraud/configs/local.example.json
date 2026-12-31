@@ -1,0 +1,5 @@
+{
+  "data_dir": "data/ieee-fraud",
+  "cache_dir": "cache",
+  "results_dir": "results"
+}

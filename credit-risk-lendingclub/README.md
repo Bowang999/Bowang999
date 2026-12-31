@@ -16,12 +16,18 @@ The design was written down before any model was fitted (`docs/项目设计.md`)
 ```
 pip install -r requirements.txt
 python run_all.py             # everything
-python run_all.py --from 02   # once the raw files have been converted (about 4 minutes)
+python run_all.py --from 02   # once the raw files have been converted
 python run_all.py --list
 ```
 
 Data: download "All Lending Club loan data" (Kaggle, wordsforthewise/lending-club) and put `accepted_2007_to_2018Q4.csv` and
-`rejected_2007_to_2018Q4.csv` (or the `.gz` versions) under `data/raw/`. The data are not part of this repository.
+`rejected_2007_to_2018Q4.csv` (or the `.gz` versions) under `data/raw/`. The data are not part of this repository. If they live elsewhere, use any one of:
+
+- `python run_all.py --data <folder>`
+- the environment variable `CREDIT_DATA_DIR`
+- `configs/local.json`, copied from `configs/local.example.json`
+
+Intermediate files and results can be moved the same way (`--work`, `--out`, or `CREDIT_WORK_DIR`, `CREDIT_RESULTS_DIR`). Without `--out`, a run overwrites the tables in `results/`; steps 02-08 back up the old ones first.
 
 ## Layout
 
@@ -39,7 +45,7 @@ src/09-16                    decision layer; shared functions in src/decision_li
 configs/      decision-layer assumptions (json)
 tests/        regression tests
 results/      tables (csv) and figures; decision_v1/ holds steps 09-16
-docs/         design and results
+docs/         design, results, interview notes
 ```
 
 ## Decision layer (steps 09-16)
@@ -47,7 +53,7 @@ docs/         design and results
 Steps 09-16 add calibrated default probabilities, an explicit expected-return model, budget-constrained loan selection, a pricing simulation and same-age monitoring. They write to `results/decision_v1/` and leave the tables of steps 02-08 untouched.
 
 ```
-python run_all.py --smoke            # 5% sample, end to end
+python run_all.py --smoke            # 5% sample, steps 10-16, about 1 minute; needs steps 01-08 to have been run once
 python run_all.py --group decision   # steps 09-16
 python -m pytest -q
 ```
@@ -60,7 +66,11 @@ Replay of 2015 loans, each month limited to 80% of requested capital, economic p
 | Lowest calibrated PD first | 11.2% | 71.9 | 41.6 |
 | Highest expected return first | 13.6% | 86.9 | 38.0 |
 
-Ranking by expected return looks better on paper and does worse in replay, because losses on high-rate loans are underestimated and the ranking selects exactly those loans. With a 6% funding cost the order reverses. Full report (Chinese): `docs/决策优化研究报告.md`.
+Ranking by expected return looks better on paper and does worse in replay, because losses on high-rate loans are underestimated and the ranking selects exactly those loans. With a 6% funding cost the order reverses.
+
+**Range across versions.** The replay was repeated on Windows. Lowest-PD-first earned USD 41.6m with the original blended model (the main result), 41.1m with the blend retrained on Windows and 41.3m with a single LightGBM; the 2015 ranking of the policies is identical in all three. XGBoost 3.2.0 does not reproduce across systems because its row and column sampling differs, so `run_all.py` keeps the blend fixed by default (`--final auto` re-applies the validation rule).
+
+ Full report (Chinese): `docs/决策优化研究报告.md`.
 
 ## Headline results (2015 out-of-time test, 282,787 loans)
 

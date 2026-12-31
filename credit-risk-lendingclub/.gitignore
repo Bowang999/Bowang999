@@ -6,3 +6,6 @@ __pycache__/
 logs/
 results/_baseline_snapshots/
 results/smoke_*/
+data/
+configs/local.json
+results/windows_*/

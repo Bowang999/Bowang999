@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""第 6 步：旧版反欺诈复核。只读旧结果；输出到 results/fraud_v2/。
+"""第 6 步：数据检查，并复核早期版本。只读早期结果；输出到 results/fraud_v2/。
 检查：主键与身份表覆盖、A/B/C 三组数字、旧决策用的是哪组分数、uid 代理标识质量、同时间戳与窗口口径、新旧切分。"""
 import numpy as np
 import pandas as pd
@@ -7,6 +7,17 @@ import pandas as pd
 from common import load_json
 from config import RESULTS
 from fraud_lib import *
+
+
+def window_gap(df, uid, dev, t):
+    # ---- 旧窗口把并列与当前笔都算进去：与严格口径相差多少
+    from s04_fraud_lgb import window_stats
+    F, U = hist_features(df, uid, dev)
+    c_old, _ = window_stats(uid.where(uid.notna(), "nan").to_numpy(), t, df.TransactionAmt.to_numpy(float), 86400)
+    m = uid.notna().to_numpy()
+    d = c_old[m] - 1 - F.u_n_24h.to_numpy()[m]
+    w = save_csv(pd.DataFrame([dict(item="旧 24h 笔数 - 1（去掉当前笔）与严格口径不同的交易比例（同时间戳并列造成）", value=float((d != 0).mean())), dict(item="旧口径把 addr1/D1 缺失的交易并进“nan”用户，受影响交易比例", value=float((~m).mean()))]), "06_window_definition_gap.csv")
+    print(w.to_string())
 
 
 def main():
@@ -37,7 +48,12 @@ def main():
     print(save_csv(pd.DataFrame(s), "06_split.csv").round(4).to_string())
     if SMOKE:
         return
+    window_gap(df, uid, dev, t)
     # ---- 旧三组数字与旧决策
+    need = [RESULTS / f for f in ("s04_fraud.json", "s05_decision.json", "probs_fraud.npz")]
+    if not all(f.exists() for f in need):
+        print("没有找到早期版本的逐笔分数，跳过对它的复核。需要时先运行： python run_all.py --only 4 5")
+        return
     old, dec = load_json(RESULTS / "s04_fraud.json"), load_json(RESULTS / "s05_decision.json")["fraud"]
     z = np.load(RESULTS / "probs_fraud.npz")
     te_y, te_p = z["test_y"].astype(int), z["test"]
@@ -55,14 +71,6 @@ def main():
              旧标签与按时间排序后的标签一致=bool((np.sort(te_y) == np.sort(y[old_te])).all() and te_y.sum() == y[old_te].sum()))
     print(j)
     save_csv(pd.DataFrame([dict(item=k, value=v) for k, v in j.items()]), "06_old_decision.csv")
-    # ---- 旧窗口把并列与当前笔都算进去：与严格口径相差多少
-    from s04_fraud_lgb import window_stats
-    F, U = hist_features(df, uid, dev)
-    c_old, _ = window_stats(uid.where(uid.notna(), "nan").to_numpy(), t, df.TransactionAmt.to_numpy(float), 86400)
-    m = uid.notna().to_numpy()
-    d = c_old[m] - 1 - F.u_n_24h.to_numpy()[m]
-    w = save_csv(pd.DataFrame([dict(item="旧 24h 笔数 - 1（去掉当前笔）与严格口径不同的交易比例（同时间戳并列造成）", value=float((d != 0).mean())), dict(item="旧口径把 addr1/D1 缺失的交易并进“nan”用户，受影响交易比例", value=float((~m).mean()))]), "06_window_definition_gap.csv")
-    print(w.to_string())
 
 
 if __name__ == "__main__":

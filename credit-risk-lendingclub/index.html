@@ -1,90 +1,263 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>消费信贷风险建模与放款决策</title><meta name="description" content="基于 Lending Club 公开贷款数据的违约预测、放款策略与风险监控。"><link rel="icon" href="../mark.svg" type="image/svg+xml">
-<style>:root{color-scheme:light;--ink:#17212f;--body:#3a4656;--muted:#667384;--line:#dfe4ea;--soft:#f5f7fa;--blue:#2a78d6;--blue-d:#1c5cab;--orange:#eb6834;--ctx:#c2cad4;--tint:#eaf2fc}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:28px;-webkit-text-size-adjust:100%}
-body{margin:0;background:#fff;color:var(--body);font:16.5px/1.85 "PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif}
-a{color:var(--blue-d);text-underline-offset:3px}
-.page{max-width:1160px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:196px minmax(0,1fr);gap:64px}
-.toc{position:sticky;top:0;align-self:start;padding:60px 0 24px;font-size:14.5px;line-height:1.5}
-.toc p{margin:0 0 12px;color:var(--muted);font-size:13px}
-.toc ol{list-style:none;margin:0;padding:0;counter-reset:t}.toc li{counter-increment:t}
-.toc a{display:flex;gap:10px;padding:7px 0;color:var(--body);text-decoration:none;border-bottom:1px solid transparent}
-.toc li a::before{content:counter(t);color:var(--muted);font-variant-numeric:tabular-nums;width:12px}
-.toc a:hover,.toc a.on{color:var(--blue-d)}.toc a.on{font-weight:650}.toc a.on::before{color:var(--blue-d)}
-.toc .back{display:block;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px}
-main{padding:56px 0 90px}
-header h1{margin:0;color:var(--ink);font-size:clamp(28px,3.6vw,39px);line-height:1.32;font-weight:750;letter-spacing:-.01em;}
-header h1 span{display:inline-block}
-header .sub{margin:14px 0 0;color:var(--muted);font-size:15px}
-.sum{margin:30px 0 0;padding:22px 26px;background:var(--soft);border-radius:10px}.sum h2{margin:0 0 8px;font-size:16px;color:var(--ink)}.sum ol{margin:0;padding-left:1.35em}.sum li+li{margin-top:7px}.sum li::marker{color:var(--blue-d);font-weight:700}
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:30px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.nums div{padding:18px 18px 16px 0}.nums div+div{padding-left:18px;border-left:1px solid var(--line)}
-.nums dt{font-size:13.5px;color:var(--muted);line-height:1.5}.nums dd{margin:4px 0 2px;font-size:27px;line-height:1.25;font-weight:720;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}.nums span{font-size:13px;color:var(--muted);line-height:1.5;display:block}
-section{margin-top:64px;padding-top:34px;border-top:2px solid var(--ink)}
-section>h2{margin:0;color:var(--ink);font-size:25px;line-height:1.4;font-weight:740;display:flex;gap:14px}section>h2 i{font-style:normal;color:var(--blue-d);font-variant-numeric:tabular-nums}
-.key{margin:12px 0 0;font-size:17.5px;line-height:1.75;color:var(--ink);font-weight:600;text-wrap:pretty}
-h3{margin:36px 0 0;color:var(--ink);font-size:18.5px;line-height:1.5;font-weight:700}h3+p{margin-top:8px}
-p{margin:14px 0 0;max-width:46em;text-wrap:pretty}strong{color:var(--ink)}
-ul.l{margin:14px 0 0;padding-left:1.25em;max-width:46em}ul.l li+li{margin-top:9px}
-figure{margin:26px 0 0}figure .t{color:var(--ink);font-weight:680;font-size:15.5px;line-height:1.55}figure .t b{color:var(--muted);font-weight:500;margin-right:9px}
-figcaption{margin-top:8px;font-size:13.5px;line-height:1.7;color:var(--muted);max-width:52em}
-.c{margin-top:12px}svg{display:block;width:100%;font-family:inherit;overflow:visible}
-.lg{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:7px;font-size:13.5px}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55;margin-top:12px;font-variant-numeric:tabular-nums}
-th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}td.w{white-space:normal;min-width:13em}.txt th,.txt td{text-align:left}.txt td:first-child{min-width:8em}
-thead th{color:var(--muted);font-weight:500;border-bottom:1.5px solid #9aa6b5;vertical-align:bottom;font-size:13.5px}tr.hi td{color:var(--ink);font-weight:700;background:var(--tint)}tr.hi td:first-child{padding-left:10px}
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:16px;counter-reset:f}.flow>div{position:relative;border:1px solid var(--line);border-radius:10px;padding:15px 16px;counter-increment:f}
-.flow>div:not(:last-child)::after{content:"";position:absolute;right:-19px;top:50%;width:9px;height:9px;border:solid #8e9bab;border-width:1.8px 1.8px 0 0;transform:translateY(-50%) rotate(45deg)}
-.flow h4{margin:0;color:var(--ink);font-size:15.5px}.flow h4::before{content:counter(f) ". ";color:var(--blue-d)}.flow p{margin:5px 0 0;font-size:14px;line-height:1.65}.flow .n{color:var(--muted);font-size:13px}
-pre{margin:14px 0 0;padding:16px 18px;background:var(--soft);border-radius:8px;overflow-x:auto;font:13.5px/1.75 ui-monospace,Consolas,"Cascadia Mono",monospace;color:var(--ink)}
-footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}footer p{margin:5px 0 0;max-width:none}
-#tip{position:fixed;z-index:9;pointer-events:none;background:#17212f;color:#fff;font-size:13px;line-height:1.5;padding:7px 11px;border-radius:6px;opacity:0;max-width:280px}
-[data-t]{outline:none}[data-t]:hover{filter:brightness(.93)}
-@media(max-width:900px){.page{display:block;padding:0 20px;max-width:760px}.toc{position:sticky;top:0;z-index:5;background:#fff;padding:11px 0;border-bottom:1px solid var(--line);margin:0 -20px;overflow-x:auto}.toc p,.toc .back{display:none}.toc ol{display:flex;gap:20px;padding:0 20px;width:max-content}.toc a{padding:3px 0;white-space:nowrap;gap:6px}html{scroll-padding-top:62px}main{padding-top:30px}.nums{grid-template-columns:1fr 1fr}.nums div:nth-child(3){padding-left:0;border-left:0}.nums div:nth-child(n+3){border-top:1px solid var(--line)}.flow{grid-template-columns:1fr;gap:24px}.flow>div:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-15px;transform:translateX(-50%) rotate(135deg)}}
-@media(max-width:560px){body{font-size:16px}.sum{padding:18px 18px}.nums dd{font-size:23px}section{margin-top:50px}section>h2{font-size:22px;gap:10px}th,td{padding:8px 8px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{.toc{display:none}.page{display:block}}
-.intro{margin:22px 0 0;font-size:17.5px;line-height:1.85;color:var(--ink)}.intro+.intro{margin-top:12px}
-section>h2+p{margin-top:16px}td code,p code{font:13.5px ui-monospace,Consolas,monospace;color:var(--ink);background:var(--soft);padding:1px 5px;border-radius:4px}
-.eg{margin:16px 0 0;padding:14px 18px;background:var(--soft);border-radius:8px;max-width:46em}.eg p{margin:0}.eg p+p{margin-top:8px}
-@media(max-width:560px){td.w{min-width:9.5em}.txt td:first-child{min-width:5.5em}}
-</style></head><body><div class="page">
-<nav class="toc" aria-label="目录"><p>目录</p><ol><li><a href="#q">项目背景</a></li><li><a href="#d">数据介绍</a></li><li><a href="#m">方法</a></li><li><a href="#r">实验结果</a></li><li><a href="#n">没有效果的方法</a></li><li><a href="#l">不足之处</a></li><li><a href="#c">代码运行</a></li></ol><a class="back" href="https://bowang999.github.io/Bowang999/">返回研究记录</a></nav>
-<main><header><h1>消费信贷风险建模与放款决策</h1><p class="intro">这个项目用 Lending Club 公开的贷款记录，预测借款人会不会违约，再决定有限的资金应该放给谁。</p><p class="intro">在 2015 年的 28 万笔贷款上，用 80% 的资金按违约概率从低到高放款，净收益为 4,159 万美元；同样的资金随机放款，约为 1,091 万美元。</p><dl class="nums"><div><dt>建模和检验的贷款</dt><dd>54.6 万笔</dd><span>2013 至 2015 年放款</span></div><div><dt>违约预测 AUC</dt><dd>0.694</dd><span>平台自己的等级 0.679</span></div><div><dt>放款坏账率</dt><dd>11.2%</dd><span>全部放款时 14.9%</span></div><div><dt>净收益</dt><dd>4,159 万美元</dd><span>扣除假设的资金和服务成本</span></div></dl></header>
-<section id="q"><h2><i>1</i>项目背景</h2><p>借款人申请贷款时，平台要决定放不放款。常见做法是先估计每个人的违约概率，再设一条线，风险太高就拒绝。</p><p>但风险高的贷款利率也高，全部拒绝会少赚利息；风险低的贷款利率低，扣掉资金成本后也可能亏钱。所以这个项目分两步：先把违约概率估计准，再比较几种放款策略，看同样一笔资金怎么放收益更高。</p><p>所有结果都是用历史贷款重新模拟得到的，没有在真实业务中使用。</p></section><section id="d"><h2><i>2</i>数据介绍</h2><h3>2.1　数据来源</h3><p>数据来自美国网络借贷平台 Lending Club，是平台公开的 2007 至 2018 年贷款记录，可以在 Kaggle 下载。每一行是一笔贷款，包含借款人申请时填写的信息、当时的征信情况，以及后来有没有还清。</p><p>我只选了其中最常见的一类：<strong>期限 36 个月、由个人单独申请</strong>的贷款。这样每笔贷款的条件一致，方便比较。</p><figure><div class="t"><b>表 1</b>数据规模</div><div class="scroll"><table class=txt><thead><tr><th>项目</th><th>数量</th><th>说明</th></tr></thead><tbody><tr><td>贷款（2013 至 2018 年）</td><td>1,464,832 笔</td><td class=w>36 个月、个人申请</td></tr><tr><td>其中已有最终结果</td><td>931,934 笔</td><td class=w>还清，或确认为坏账</td></tr><tr><td>用于建模和回放</td><td>545,779 笔</td><td class=w>2013 至 2015 年放款，到 2018 年底已全部到期</td></tr><tr><td>申请时的信息</td><td>60 个数值、3 个类别</td><td class=w>收入、负债、征信记录等</td></tr><tr><td>贷款金额</td><td>中位数 10,000 美元</td><td class=w>中间一半在 6,000 到 16,500 美元</td></tr><tr><td>年利率</td><td>中位数 11.5%</td><td class=w>最低 5.3%，最高 31.0%</td></tr></tbody></table></div></figure><h3>2.2　一条记录里有什么</h3><p>原始数据有一百多个字段，下表是有代表性的一部分。最后一列说明能不能用于预测：放款之后才知道的信息，一律不能用。</p><figure><div class="t"><b>表 2</b>主要字段</div><div class="scroll"><table class=txt><thead><tr><th>字段</th><th>含义</th><th>示例</th><th>能否用于预测</th></tr></thead><tbody><tr><td><code>loan_amnt</code></td><td class=w>申请金额</td><td>10,000 美元</td><td class=w>能</td></tr><tr><td><code>annual_inc</code></td><td class=w>自报年收入</td><td>64,000 美元</td><td class=w>能</td></tr><tr><td><code>dti</code></td><td class=w>每月还债占收入的比例</td><td>17.3%</td><td class=w>能</td></tr><tr><td><code>fico</code></td><td class=w>申请时的信用分，范围 300 至 850</td><td>690</td><td class=w>能</td></tr><tr><td><code>acc_open_past_24mths</code></td><td class=w>近 24 个月新开的信贷账户数</td><td>4</td><td class=w>能</td></tr><tr><td><code>purpose</code></td><td class=w>借款用途</td><td>合并其他债务</td><td class=w>能</td></tr><tr><td><code>grade</code> <code>int_rate</code></td><td class=w>平台给的等级和利率</td><td>C 级，12.3%</td><td class=w>不能，只用来计算收益</td></tr><tr><td><code>total_pymnt</code></td><td class=w>最后一共还了多少钱</td><td>10,738 美元</td><td class=w>不能，事后才知道</td></tr><tr><td><code>loan_status</code></td><td class=w>贷款最终状态</td><td>已还清</td><td class=w>预测目标</td></tr></tbody></table></div><figcaption>示例用于说明含义，不来自同一笔贷款。前四项取全部贷款的中位数。</figcaption></figure><h3>2.3　怎样算违约</h3><p>贷款还清（Fully Paid）记为正常，被平台核销或认定违约（Charged Off、Default）记为坏账。还在还款中的贷款不知道结果，不参与建模。</p><p>36 个月的贷款要等三年才知道结果，数据截止到 2019 年 3 月，所以建模只用到 2015 年放款的贷款。如果把 2016 年以后“已经有结果”的贷款也算进来，留下的只会是提前还清和很早违约的，坏账率会失真。</p><h3>2.4　借款人和贷款的特点</h3><ul class="l"><li><strong>借款用途集中。</strong>54% 用于合并债务，24% 用于还信用卡。</li><li><strong>信用分有下限。</strong>平台只批准 660 分以上的申请，所以数据里没有信用很差的人。</li><li><strong>等级越低，坏账越多。</strong>平台把贷款分为 A 至 G 七级，A 级坏账率不到 6%，G 级接近一半。</li></ul><figure><div class="t"><b>图 1</b>平台等级和坏账率</div><div class="c" id="grade" data-a="平台等级和坏账率"></div><figcaption>2013 至 2018 年放款、已有结果的贷款。A 至 C 级占全部贷款的 85%。</figcaption></figure><h3>2.5　按时间划分</h3><p>用较早的贷款训练，用较晚的贷款检验，模拟真实使用时只能拿过去预测未来。</p><figure><div class="t"><b>表 3</b>四段数据</div><div class="scroll"><table><thead><tr><th>用途</th><th>放款时间</th><th>笔数</th><th>坏账率</th></tr></thead><tbody><tr><td>训练模型</td><td>2013 年 1 月至 2014 年 6 月</td><td>172,377</td><td>12.7%</td></tr><tr><td>把分数校准成概率</td><td>2014 年 7 月至 9 月</td><td>40,595</td><td>13.6%</td></tr><tr><td>选择放款策略</td><td>2014 年 10 月至 12 月</td><td>50,020</td><td>14.5%</td></tr><tr><td>最后检验</td><td>2015 年全年</td><td>282,787</td><td>14.9%</td></tr></tbody></table></div><figcaption>2016 年以后的贷款还没有全部到期，只用来观察风险变化。</figcaption></figure><h3>2.6　数据检查和处理</h3><figure><div class="t"><b>表 4</b>发现的问题和处理办法</div><div class="scroll"><table class=txt><thead><tr><th>发现</th><th>处理办法</th></tr></thead><tbody><tr><td class=w>有 39 个字段是放款后才产生的，例如已还金额、最近还款日、最新信用分。</td><td class=w>全部剔除。用了它们，模型会显得很准，实际没有意义。</td></tr><tr><td class=w>平台的等级和利率，是平台自己判断风险后的结果。</td><td class=w>不放进预测模型，只用来对照和计算收益。</td></tr><tr><td class=w>一部分字段在训练期缺失超过一半。</td><td class=w>剔除。“距上次逾期几个月”这类例外，空着表示没有逾期过，本身是有用信息。</td></tr><tr><td class=w>还有编号、邮编前三位、所在州等字段。</td><td class=w>不用于预测。</td></tr></tbody></table></div></figure></section><section id="m"><h2><i>3</i>方法</h2><p>从一笔申请到是否放款，分四步。</p><figure><div class="t"><b>图 2</b>从申请到放款</div><div class="flow"><div><h4>估计违约概率</h4><p>用 LightGBM 等模型给每笔贷款打分。</p></div><div><h4>校准</h4><p>把分数调整成接近真实的概率。</p></div><div><h4>计算预期收益</h4><p>利息减去可能的损失和各项成本。</p></div><div><h4>选择放款</h4><p>在当月资金预算内，挑选贷款。</p></div></div></figure><h3>3.1　预期收益怎么算</h3><div class="eg"><p><strong>举例：</strong>一笔 10,000 美元的贷款，年利率 12.29%，模型估计违约概率 8.74%。</p><p>预期利息 1,494.90，减去预期损失 304.06，减去资金成本 536.29，减去服务费 67.04，减去固定成本 30.00，<strong>预期净收益为 557.51 美元</strong>。</p><p>这笔贷款后来正常还清，实际净收益 432.80 美元。</p></div><p>资金成本按年化 4%、服务费按 0.5%、每笔固定成本按 30 美元计算，这三项都是我设的假设，不是平台的真实数据。</p><h3>3.2　比较的策略</h3><ul class="l"><li><strong>随机放款</strong>：作为对照。</li><li><strong>按违约概率放款</strong>：从风险最低的开始放，直到用完预算。</li><li><strong>按预期收益放款</strong>：从预期收益率最高的开始放，预期亏损的不放。</li></ul><p>每个月的预算都是当月申请总额的 80%。策略在 2014 年第四季度选定，再用到 2015 年。</p><h3>3.3　评价指标</h3><ul class="l"><li><strong>AUC</strong>：随机取一笔坏账和一笔正常贷款，模型给坏账打出更高风险的概率。0.5 相当于随机猜，1 是完全正确。</li><li><strong>坏账率</strong>：放出去的贷款里，最后违约的比例。</li><li><strong>净收益</strong>：实际收回的钱，减去本金和上面三项假设成本。</li></ul></section><section id="r"><h2><i>4</i>实验结果</h2><h3>4.1　违约预测</h3><p>LightGBM 的 AUC 为 0.694，比平台自己的等级高 0.015，也比只看信用分高不少。把 LightGBM 和其他模型合并后是 0.695，提升很小。</p><figure><div class="t"><b>图 3</b>不同模型在 2015 年贷款上的 AUC</div><div class="c" id="auc" data-a="不同模型在 2015 年贷款上的 AUC"></div><figcaption>横轴从 0.5 开始。</figcaption></figure><p>消费信贷的违约受失业、疾病等很多因素影响，申请时看不到，所以 AUC 普遍不高。</p><h3>4.2　放款策略</h3><p>同样用 80% 的资金，按违约概率放款的净收益是 4,159 万美元，随机放款约为 1,091 万美元。按预期收益放款为 3,796 万美元，少了 364 万美元。</p><figure><div class="t"><b>表 5</b>2015 年放款策略对比</div><div class="scroll"><table><thead><tr><th>策略</th><th>放款笔数</th><th>坏账率</th><th>计划净收益</th><th>实际净收益</th></tr></thead><tbody><tr><td>随机放款，80% 资金</td><td>226,230</td><td>14.9%</td><td>—</td><td>1,091 万美元</td></tr><tr><td>按预期收益放款</td><td>211,108</td><td>13.6%</td><td>8,695 万美元</td><td>3,796 万美元</td></tr><tr class=hi><td>按违约概率放款</td><td>221,658</td><td>11.2%</td><td>7,188 万美元</td><td>4,159 万美元</td></tr></tbody></table></div><figcaption>预期收益策略少 364 万美元，95% 置信区间为 187 万到 506 万美元。</figcaption></figure><h3>4.3　按预期收益放款为什么更差</h3><p>这个策略喜欢利率高的贷款，而模型恰好低估了这类贷款的损失。以 D 级为例，计划赚 1,363 万美元，实际亏 417 万美元。模型在哪里估得过于乐观，策略就会在哪里多放款。</p><figure><div class="t"><b>图 4</b>各等级计划和实际的净收益（万美元）</div><div class="lg"><span><i style="background:#c2cad4"></i>计划</span><span><i style="background:#2a78d6"></i>实际</span></div><div class="c" id="plan" data-a="各等级计划和实际的净收益（万美元）"></div><figcaption>2015 年全部贷款。计划值使用包含利率信息的模型。</figcaption></figure><h3>4.4　坏账率越低，收益不一定越高</h3><p>按违约概率放款时，如果只放最安全的 30% 资金，坏账率降到 5.2%，净收益也只有 2,111 万美元。放到 75% 左右，净收益最高，为 4,229 万美元；再往上又开始下降。</p><figure><div class="t"><b>图 5</b>使用资金的比例和净收益（万美元）</div><div class="c" id="bud" data-a="使用资金的比例和净收益（万美元）"></div></figure><h3>4.5　资金成本会改变结论</h3><figure><div class="t"><b>表 6</b>不同资金成本下的净收益（百万美元）</div><div class="scroll"><table><thead><tr><th>年化资金成本</th><th>全部放款</th><th>按违约概率</th><th>按预期收益</th></tr></thead><tbody><tr><td>0%</td><td><strong>204.7</strong></td><td>194.8</td><td>189.2</td></tr><tr><td>2%</td><td>109.2</td><td><strong>118.2</strong></td><td>112.9</td></tr><tr><td>4%（本项目假设）</td><td>13.6</td><td><strong>41.6</strong></td><td>38.0</td></tr><tr><td>6%</td><td>−81.9</td><td>−35.0</td><td><strong>−2.4</strong></td></tr></tbody></table></div><figcaption>加粗的是每行最好的策略。所以“按违约概率放款最好”只在成本为 2% 至 4% 时成立。</figcaption></figure><h3>4.6　上线后的风险监控</h3><p>行业里常用 PSI 指标检查借款人群有没有变化，超过 0.1 需要注意。2013 到 2017 年，模型分数的 PSI 一直很低，最高 0.024，看上去一切正常。</p><p>但放款后 12 个月内的坏账率，从 4.3% 左右升到 2016 年第三季度的 6.7%，而按当时的人群推算只应有 4.7%。人群没有明显变化，同样分数的人却更容易违约了。只看 PSI 发现不了这个问题，还要对比实际坏账率和预期坏账率。</p><figure><div class="t"><b>图 6</b>放款后 12 个月内的坏账率</div><div class="lg"><span><i style="background:#2a78d6"></i>实际</span><span><i style="background:#c2cad4"></i>按分数推算</span></div><div class="c" id="mon" data-a="放款后 12 个月内的坏账率"></div><figcaption>横轴是放款季度。</figcaption></figure></section><section id="n"><h2><i>5</i>没有效果的方法</h2><figure><div class="t"><b>表 7</b>没有带来提升的方法</div><div class="scroll"><table class=txt><thead><tr><th>方法</th><th>做法</th><th>结果</th></tr></thead><tbody><tr><td class=w>预期收益策略</td><td class=w>按每单位资金的预期收益排序放款</td><td class=w>比按违约概率放款少赚 364 万美元</td></tr><tr><td class=w>加上损失率上限</td><td class=w>在预期收益之外，再限制整体损失率</td><td class=w>计划中全部达标，用 2015 年实际结果检验时全部超出上限</td></tr><tr><td class=w>评分卡</td><td class=w>用 17 个变量做传统信用评分卡</td><td class=w>AUC 0.672，略低于平台等级的 0.679</td></tr><tr><td class=w>模型融合</td><td class=w>把几个模型的结果合并</td><td class=w>AUC 只提高约 0.002</td></tr></tbody></table></div></figure><p>我还模拟过调整利率和额度的效果，但历史数据里没有“如果利率不同，客户会不会接受”的信息，只能靠假设，所以没有列为成果。</p></section><section id="l"><h2><i>6</i>不足之处</h2><ul class="l"><li><strong>只有获批的贷款。</strong>被拒绝的人后来会怎样，数据里没有，所以不能回答哪些被拒的人应该批准。</li><li><strong>成本是假设的。</strong>资金成本变化后，最优策略也会变。</li><li><strong>时间上仍偏乐观。</strong>训练用的贷款，在 2015 年初只有 18% 已经知道结果。如果严格只用当时能知道的数据，AUC 会降到 0.631。</li><li><strong>2015 年的数据不是第一次使用。</strong>项目早期已经看过，不能算完全没见过的测试集。</li><li><strong>来自美国市场</strong>，不能直接用到国内。</li></ul></section><section id="c"><h2><i>7</i>代码运行</h2><p>项目用 Python 编写。数据需要从 Kaggle 搜索 “All Lending Club loan data” 下载，放到 <code>data/raw/</code> 后运行：</p><pre>pip install -r requirements.txt
-python run_all.py --smoke             # 5% 样本试运行，约 1 分钟
-python run_all.py --group baseline    # 数据处理、违约预测、监控
-python run_all.py --group decision    # 放款策略
-python -m pytest -q                   # 测试</pre><p>放款策略部分在 4 核、约 4 GB 内存的环境中约需 6 分钟，不需要显卡。</p></section>
-<footer><p>数据集：All Lending Club loan data，Kaggle。</p><p>Bo Wang, University of Cambridge</p></footer></main></div><div id="tip" role="status"></div>
-<script>const B='#2a78d6',O='#eb6834',G='#c2cad4',INK='#17212f',MU='#667384',BD='#3a4656',LN='#e3e8ee';
-const X=(x,y,s,a='start',c=BD,z=13.5,w=400)=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}" font-size="${z}" font-weight="${w}">${s}</text>`;
-const bar=(x,y,w,h,c,t)=>{const r=Math.min(4,w/2,h/2);return `<path tabindex="0" data-t="${t}" fill="${c}" d="M${x},${y}h${Math.max(0,w-r)}a${r},${r} 0 0 1 ${r},${r}v${h-2*r}a${r},${r} 0 0 1 -${r},${r}h-${Math.max(0,w-r)}z"/>`};
-// 横条：rows=[[名称,值,颜色?,说明?]]
-const H=(rows,o={})=>W=>{const m=W<560,L=m?0:(o.L||190),R=o.R||92,bh=o.bh||18,rh=m?bh+30:bh+16,mx=o.max||Math.max(...rows.map(r=>r[1])),f=o.f||(v=>v),x=v=>v/mx*(W-L-R);let s='';
-rows.forEach((r,i)=>{const y=i*rh+(m?22:4),c=r[2]||G,b=c==G?400:700;s+=m?X(0,y-7,r[0],'start',b==700?INK:BD,13.5,b):X(L-14,y+bh-4,r[0],'end',b==700?INK:BD,14,b);s+=bar(L,y,Math.max(2,x(r[1])),bh,c,`${r[0]}：${f(r[1])}${r[3]?'；'+r[3]:''}`)+X(L+x(r[1])+9,y+bh-4,f(r[1]),'start',INK,13.5,b)});
-return[rows.length*rh+(m?0:2),(m?'':`<line x1="${L}" x2="${L}" y1="0" y2="${rows.length*rh-8}" stroke="#9aa6b5"/>`)+s]};
-// 分组横条：rows=[[名称,[a,b]]]
-const H2=(rows,ser,o={})=>W=>{const m=W<560,L=m?0:(o.L||190),R=o.R||80,bh=15,g=3,rh=ser.length*(bh+g)+(m?36:20),mx=o.max||Math.max(...rows.flatMap(r=>r[1])),f=o.f,x=v=>v/mx*(W-L-R);let s='';
-rows.forEach((r,i)=>{const y=i*rh+(m?22:4);s+=m?X(0,y-7,r[0],'start',INK,13.5,600):X(L-14,y+(ser.length*(bh+g))/2+4,r[0],'end',BD,14);r[1].forEach((v,j)=>{const q=y+j*(bh+g);s+=bar(L,q,Math.max(2,x(v)),bh,ser[j][1],`${r[0]}，${ser[j][0]}：${f(v)}`)+X(L+x(v)+8,q+12,f(v),'start',INK,13)})});return[rows.length*rh,(m?'':`<line x1="${L}" x2="${L}" y1="0" y2="${rows.length*rh-12}" stroke="#9aa6b5"/>`)+s]};
-// 一条到底的占比
-const S=(rows,o={})=>W=>{const m=W<560,t=rows.reduce((a,r)=>a+r[1],0);let x=0,s='';const h=38;rows.forEach((r,i)=>{const w=r[1]/t*W;s+=`<rect tabindex="0" data-t="${r[0]}：${(r[1]/t*100).toFixed(1)}%" x="${x+(i?1:0)}" y="0" width="${Math.max(1,w-(i?1:0)-1)}" height="${h}" rx="3" fill="${r[2]}"/>`;if(w>46)s+=X(x+w/2,h/2+5,(r[1]/t*100).toFixed(0)+'%','middle',r[3]||INK,14,650);if(!m)s+=i==rows.length-1&&w<r[0].length*14?X(W,h+21,r[0],'end',BD,13):X(x+w/2,h+21,r[0],'middle',BD,13);x+=w});if(m)rows.forEach((r,i)=>{s+=`<rect x="0" y="${h+14+i*23}" width="11" height="11" rx="3" fill="${r[2]}"/>`+X(19,h+24+i*23,`${r[0]}　${(r[1]/t*100).toFixed(1)}%`,'start',BD,13.5)});return[m?h+16+rows.length*23:h+30,s]};
-const tip=document.getElementById('tip');const mv=e=>{const t=e.target.closest&&e.target.closest('[data-t]');if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.t;tip.style.opacity=1;const r=t.getBoundingClientRect(),x=e.clientX??r.left+r.width/2,y=e.clientY??r.top;tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,x+14))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-12)+'px'};
-document.addEventListener('pointermove',mv);document.addEventListener('focusin',mv);document.addEventListener('pointerdown',mv);
-const mount=C=>{const d=el=>{const W=el.clientWidth;if(W<100||el._w==W)return;el._w=W;const[h,s]=C[el.id](W);el.innerHTML=`<svg viewBox="0 0 ${W} ${h}" height="${h}" role="img" aria-label="${el.dataset.a||''}">${s}</svg>`};const ro=new ResizeObserver(q=>q.forEach(e=>d(e.target)));Object.keys(C).forEach(k=>{const e=document.getElementById(k);d(e);ro.observe(e)})};
-const as=[...document.querySelectorAll('.toc a[href^="#"]')],se=as.map(a=>document.querySelector(a.getAttribute('href')));const on=()=>{let k=0;se.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)k=i});as.forEach((a,i)=>a.classList.toggle('on',i==k))};addEventListener('scroll',on,{passive:true});on();
-// 竖条：rows=[[标签,值,颜色,提示]]，groups=[[名称,起,止]]
-const V=(rows,groups,o={})=>W=>{const h=150,top=22,mx=Math.max(...rows.map(r=>r[1])),n=rows.length,w=W/n,g=w>14?4:2;let s='';rows.forEach((r,i)=>{const b=r[1]/mx*h,x=i*w+g/2,q=w-g,y=top+h-b,k=Math.min(3,q/2);s+=`<path tabindex="0" data-t="${r[3]}" fill="${r[2]}" d="M${x},${top+h}v${-(b-k)}a${k},${k} 0 0 1 ${k},${-k}h${q-2*k}a${k},${k} 0 0 1 ${k},${k}v${b-k}z"/>`});s+=`<line x1="0" x2="${W}" y1="${top+h}" y2="${top+h}" stroke="#9aa6b5"/>`;groups.forEach(a=>{const c=(a[1]+a[2]+1)/2*w;s+=X(c,top+h+21,a[0],'middle',INK,14,650)+X(c,top+h+40,a[3],'middle',MU,W<560?11.5:13)});return[top+h+46,s]};
-// 折线：series=[[名称,颜色,值[],标签下移?]]，xs=标签
-const L_=(xs,ser,o={})=>W=>{const m=W<560,l=o.l||50,r=o.r||(m?14:o.er||120),h=o.h||230,t=14,f=o.f||(v=>v),lo=o.lo??0,hi=o.hi,x=i=>l+i/(xs.length-1)*(W-l-r),y=v=>t+(hi-v)/(hi-lo)*h;let s='';for(const g of o.ticks){s+=`<line x1="${l}" x2="${W-r}" y1="${y(g)}" y2="${y(g)}" stroke="${LN}"/>`+X(l-8,y(g)+4,f(g),'end',MU,12.5)}
-xs.forEach((q,i)=>{if((m?o.stm||3:o.st||1)&&i%(m?o.stm||3:o.st||1)==0)s+=X(x(i),t+h+22,q,'middle',MU,12.5)});if(o.xl)s+=X((l+W-r)/2,t+h+43,o.xl,'middle',MU,12.5);
-ser.forEach(a=>{s+=`<path d="${a[2].map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${a[1]}" stroke-width="2.2" stroke-linejoin="round"/>`;a[2].forEach((v,i)=>{s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${xs.length>16?2.4:3.6}" fill="${a[1]}"/><circle tabindex="0" data-t="${a[0]}，${xs[i]}：${(o.tf||f)(v)}" cx="${x(i)}" cy="${y(v)}" r="11" fill="transparent"/>`});if(!m&&o.end!==0)s+=X(x(xs.length-1)+11,y(a[2].at(-1))+(a[3]||0)+4,a[0],'start',INK,13,600)});return[t+h+(o.xl?50:30),s]};
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>消费信贷风险建模与放款决策</title>
+<meta name="claude:search" content="消费信贷项目的作品集网页。读者可以拖动放款比例和资金成本，看到按违约概率放款能赚多少、和随机放款差多少；还能给一笔贷款算预期收益。白底，图表和文字为主，内容包括 Lending Club 数据、违约预测、放款策略比较、风险监控和不足。">
+<style>
+:root{--ink:#16202a;--body:#3b4650;--mute:#6b7680;--line:#dde1e4;--soft:#f4f5f5;--pass:#d3dade;--rev:#f2b632;--blk:#c9402f;--deep:#1d5c4d;--gray:#b4bdc3}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--body);color-scheme:light;font:16.5px/1.85 "PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;overflow-x:clip}
+h1,h2,h3{color:var(--ink);text-wrap:balance;margin:0}h1{font-size:clamp(30px,4vw,44px);line-height:1.25;font-weight:700}h2{font-size:clamp(23px,2.6vw,29px);line-height:1.4;font-weight:700}h3{font-size:18px;line-height:1.55;margin-top:44px}
+p{margin:14px 0 0;max-width:42em;text-wrap:pretty}b,strong{color:var(--ink);font-weight:650}a{color:var(--deep);text-underline-offset:3px}
+.w{max-width:1160px;margin:0 auto;padding:0 28px}
+.num{font-variant-numeric:tabular-nums}
+.cap{font-size:14px;line-height:1.7;color:var(--mute);margin-top:10px;max-width:50em}
+button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #7fb0c6;outline-offset:2px}
+svg{display:block;width:100%;font-family:inherit;overflow:visible}
+@media(max-width:600px){.w{padding:0 18px}body{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<style>
+.top{padding-top:22px;font-size:14px}.top a{text-decoration:none}
+.head{padding-top:34px}.intro{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin-top:8px}.intro p{font-size:17.5px;line-height:1.8}
+.tool{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px 48px;margin-top:34px;align-items:start}
+.seg{display:inline-flex;border:1px solid #9aa5ac;border-radius:4px;overflow:hidden}.seg button{border:0;background:#fff;color:var(--body);padding:9px 16px;min-height:44px;font-size:15px}.seg button+button{border-left:1px solid #9aa5ac}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#map{touch-action:none;cursor:crosshair;margin-top:14px;user-select:none;-webkit-user-select:none}
+.ctl label{display:grid;grid-template-columns:auto 1fr;font-size:15px;margin-top:4px}.ctl output{text-align:right;color:var(--ink);font-weight:650;font-size:19px;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--ink)}
+.loss{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.loss div{display:grid;grid-template-columns:5em minmax(0,1fr) 5.4em;gap:10px;align-items:center;height:38px;font-size:15px}.loss i{display:block;height:20px;min-width:2px}.loss span:last-child{text-align:right;font-variant-numeric:tabular-nums}.loss .on{color:var(--ink);font-weight:700}
+.say{margin-top:14px;color:var(--ink);min-height:7.6em;font-size:16px;line-height:1.75}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pre button{border:1px solid #b9c1c6;background:#fff;border-radius:4px;min-height:44px;padding:6px 13px;font-size:14.5px;color:var(--ink)}.pre button:hover{border-color:var(--ink)}
+@media(max-width:860px){.tool,.intro{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 
-const p0=v=>v.toFixed(0)+'%',p1=v=>v.toFixed(1)+'%',p2=v=>v.toFixed(2)+'%',n2=v=>v.toFixed(2),n3=v=>v.toFixed(3),nn=v=>Math.round(v).toLocaleString('en-US');
-mount({grade:H([["A 级", 5.7924, "#2a78d6"], ["B 级", 12.7768, "#2a78d6"], ["C 级", 20.662, "#2a78d6"], ["D 级", 27.2774, "#2a78d6"], ["E 级", 33.1487, "#2a78d6"], ["F 级", 38.6082, "#2a78d6"], ["G 级", 48.9928, "#2a78d6"]],{f:p1,L:80}),
-auc:H([['只看信用分',.1015],['评分卡，17 个变量',.1722],['平台自己的等级',.1786],['LightGBM',.1936,B],['多个模型融合',.1952]],{L:160,f:v=>(v+.5).toFixed(3)}),
-plan:W=>{const d=[['A 级',388.1,606.8],['B 级',2411.5,1367.9],['C 级',2674.7,389.2],['D 级',1363.1,-417.0],['E 级',302.2,-449.6]],m=W<560,l=m?46:70,r=m?52:80,z=-450,q=2700,x=v=>l+(v-z)/(q-z)*(W-l-r-(m?20:0))+(m?20:0);let s='';d.forEach((a,i)=>{const y=i*52+4;s+=X(0,y+20,a[0],'start',INK,14);[[a[1],G,'计划'],[a[2],B,'实际']].forEach((k,j)=>{const p=x(Math.min(0,k[0])),w=Math.abs(x(k[0])-x(0));s+=`<rect tabindex="0" data-t="${a[0]}，${k[2]}：${nn(k[0])} 万美元" x="${p}" y="${y+j*18}" width="${w}" height="15" rx="2" fill="${k[1]}"/>`+(k[0]<0?X(x(0)+6,y+j*18+12,nn(k[0]).replace('-','−'),'start',INK,13):X(x(k[0])+7,y+j*18+12,nn(k[0]),'start',INK,13))})});return[5*52,`<line x1="${x(0)}" x2="${x(0)}" y1="0" y2="252" stroke="#9aa6b5"/>`+s]},
-bud:L_(["30%", "35%", "40%", "45%", "50%", "55%", "60%", "65%", "70%", "75%", "80%", "85%", "90%", "95%", "100%"],[['净收益',B,[2111, 2565, 2930, 3234, 3508, 3831, 4003, 4137, 4207, 4229, 4159, 3920, 3529, 2833, 1364]]],{hi:4500,ticks:[0,1000,2000,3000,4000],f:nn,st:2,stm:4,end:0,er:20,xl:'使用资金占全部申请金额的比例'}),
-mon:L_(["13年1季", "13年2季", "13年3季", "13年4季", "14年1季", "14年2季", "14年3季", "14年4季", "15年1季", "15年2季", "15年3季", "15年4季", "16年1季", "16年2季", "16年3季", "16年4季", "17年1季", "17年2季"],[['实际',B,[4.32, 4.39, 4.33, 3.96, 4.08, 4.52, 4.79, 5.05, 4.94, 5.31, 5.23, 5.48, 5.98, 6.43, 6.73, 6.23, 5.56, 5.93]],['按分数推算',G,[4.39, 4.22, 4.1, 4.03, 4.36, 4.44, 4.48, 4.89, 4.78, 4.72, 4.54, 4.49, 4.56, 4.58, 4.65, 4.34, 4.07, 4.07]]],{hi:7,ticks:[0,2,4,6],f:p0,tf:p1,st:3,stm:6})});
-</script></body></html>
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:64px}.steps h2{grid-column:1/-1;font-size:20px;margin-bottom:-10px}.steps a{display:block;text-decoration:none;color:var(--body);font-size:15.5px;line-height:1.75;border-top:3px solid var(--deep);padding-top:12px}.steps b{display:block;font-size:17px;margin-bottom:4px}.steps a:hover b{text-decoration:underline;text-underline-offset:4px}@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:44px}}
+.doc{display:grid;grid-template-columns:150px minmax(0,1fr);gap:56px;margin-top:84px}
+nav{position:sticky;top:0;align-self:start;padding-top:34px;font-size:14.5px;line-height:1.5}nav a{display:block;padding:7px 0;color:var(--mute);text-decoration:none}nav a:hover,nav a.on{color:var(--ink)}nav a.on{font-weight:650}
+section{padding:30px 0 62px;border-top:1px solid var(--ink)}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px;line-height:1.6}th,td{text-align:left;padding:10px 18px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;color:var(--mute);font-size:14px}td:first-child{color:var(--ink)}td:last-child,th:last-child{padding-right:0}.r td:not(:first-child),.r th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.best td{font-weight:700;color:var(--ink)}
+.sc{overflow-x:auto}code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+.t{color:var(--ink);font-weight:650;margin:34px 0 8px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px 44px}.two .t{margin-top:30px}
+details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;color:var(--deep);font-size:15.5px}details>*:last-child{margin-bottom:20px}
+@media(max-width:900px){.doc{display:block;margin-top:56px}nav{position:static;display:flex;gap:20px;overflow-x:auto;padding:0 0 14px}nav a{flex:none}}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}.st thead{display:none}.st tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}.st td{display:block;border:0;padding:1px 0}.st td:first-child{font-weight:650}.r{font-size:14px}.r th,.r td{padding-right:10px}}
+.cap2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:10px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.cap2 div{padding:12px 14px 12px 0;font-size:14.5px;line-height:1.6}.cap2 b{display:block;font-size:clamp(20px,2.6vw,27px);line-height:1.4;font-variant-numeric:tabular-nums}.lab{display:block;margin-top:14px;font-size:15.5px;color:var(--ink)}</style>
+<div class="w top"><a href="https://bowang999.github.io/Bowang999/">返回项目目录</a></div>
+<header class="w head">
+<h1>消费信贷风险建模与放款决策</h1>
+<div class="intro"><p>借钱给谁、借出去多少，决定了一家贷款平台赚不赚钱。我用 Lending Club 公开的贷款记录预测谁会违约，再拿 2015 年的 28 万笔贷款检验：钱有限的时候，先借给谁最后赚得最多。</p>
+<p>假设手里的钱只够满足 80% 的贷款申请。先借给模型认为最安全的人，净赚 4,159 万美元。随机借同样多的钱，约赚 1,091 万。先借给预期最赚钱的人，听起来更聪明，却只赚了 3,796 万。</p></div>
+<div class="tool">
+<div>
+<p class="t" id="ht" style="margin:0"></p>
+<svg id="map" role="img" aria-label="放款比例和净收益"></svg>
+<p class="cap">实线是先借给最安全的人，虚线是随机借同样多的钱，中间的阴影就是模型多赚的部分。左右拖动圆点，看手里的钱多一些或少一些会怎样。用 2015 年贷款的真实还款算出。</p>
+</div>
+<div class="ctl">
+<label for="sh">手里的钱能满足多少申请<output id="os"></output><input id="sh" type="range" min="30" max="100" step="5" value="80"></label>
+<label for="fc">资金成本（每年）<output id="of"></output><input id="fc" type="range" min="0" max="6" step="0.5" value="4"></label>
+<table class="r" style="margin-top:10px"><tbody id="rt"></tbody></table>
+<p class="say" id="say" aria-live="polite"></p>
+</div>
+</div>
+<div class="steps"><h2>这个项目回答了三个问题</h2>
+<a href="#model"><b>谁更可能还不上钱？</b>用申请时的信息预测违约，只比平台自己的等级准一点，但足够把钱借得更好。</a>
+<a href="#rule"><b>钱有限，先借给谁？</b>先借给最安全的人赚得最多，比先借给预期最赚钱的人多 364 万美元。</a>
+<a href="#watch"><b>放款之后，怎么发现风险变了？</b>常用的检查显示一切正常，实际坏账却在上升，要把两者放在一起看。</a></div>
+</header>
+<div class="w doc">
+<nav id="nav" aria-label="页内目录"><a href="#why">为什么难</a><a href="#data">数据</a><a href="#model">预测违约</a><a href="#rule">决定借给谁</a><a href="#watch">放款之后</a><a href="#fail">没用上的方法</a><a href="#limit">不足</a><a href="#code">代码</a></nav>
+<main>
+
+<section id="why">
+<h2>一笔贷款赚不赚钱，不只看会不会违约</h2>
+<p>风险高的人利率也高，全部拒绝会少赚利息。风险低的人利率低，扣掉资金成本以后可能还亏钱。所以除了违约概率，还要把利息和成本一起算进去。</p>
+<p>按这个道理，似乎应该先借给预期最赚钱的人。<a href="#rule">实际检验</a>的结果正好相反。</p>
+<p>下面可以给一笔贷款算账。默认是 2015 年 6 月的一笔真实贷款，后来正常还清，实际净赚 433 美元。</p>
+<style>.calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 32px;margin-top:20px}@media(max-width:640px){.calc{grid-template-columns:minmax(0,1fr)}}</style>
+<div class="calc ctl">
+<label for="ca">贷款金额<output id="oa"></output><input id="ca" type="range" min="1000" max="35000" step="500" value="10000"></label>
+<label for="cr">年利率<output id="or"></output><input id="cr" type="range" min="5.5" max="26" step="0.01" value="12.29"></label>
+<label for="cp">违约概率<output id="oc"></output><input id="cp" type="range" min="1" max="50" step="any" value="8.7396"></label>
+</div>
+<svg id="calc" role="img" aria-label="一笔贷款的预期收益" style="margin-top:14px"></svg>
+<p class="cap" id="cs" aria-live="polite"></p>
+<p class="cap">资金成本每年 4%、服务费每年 0.5%、每笔固定成本 30 美元，这三项是我设的。坏账平均亏掉本金的三分之一左右、提前还款会让利息打八折左右，这两项是从 2013 到 2014 年的贷款里估出来的。</p>
+</section>
+
+<section id="data">
+<h2>数据是 146 万笔真实的网络贷款</h2>
+<p>数据来自美国网络借贷平台 Lending Club 公开的记录，可以在 Kaggle 下载。每一行是一笔贷款，有借款人申请时填的信息、当时的征信情况，以及后来还没还清。我只选了 36 个月、个人单独申请的贷款，这样每笔的条件一致，方便比较。</p>
+<table class="st"><thead><tr><th>项目</th><th>数值</th><th>说明</th></tr></thead><tbody>
+<tr><td>贷款</td><td>1,464,832 笔</td><td>2013 至 2018 年放款</td></tr>
+<tr><td>用来建模和检验</td><td>545,779 笔</td><td>2013 至 2015 年放款，到 2018 年底已全部到期</td></tr>
+<tr><td>申请时的信息</td><td>60 个数值、3 个类别</td><td>收入、负债、信用分、征信记录等</td></tr>
+<tr><td>贷款金额</td><td>中位数 10,000 美元</td><td>一半的贷款在 6,000 到 16,500 美元之间</td></tr>
+<tr><td>年利率</td><td>中位数 11.5%</td><td>最低 5.3%，最高 31.0%</td></tr></tbody></table>
+<details><summary>展开看主要字段，以及哪些不能用来预测</summary>
+<table class="st"><thead><tr><th>字段</th><th>含义</th><th>能不能用来预测</th></tr></thead><tbody>
+<tr><td><code>loan_amnt</code></td><td>申请金额</td><td>能</td></tr>
+<tr><td><code>annual_inc</code></td><td>自己填的年收入，中位数 64,000 美元</td><td>能</td></tr>
+<tr><td><code>dti</code></td><td>每月还债占收入的比例，中位数 17.3%</td><td>能</td></tr>
+<tr><td><code>fico</code></td><td>申请时的信用分，满分 850，中位数 690</td><td>能</td></tr>
+<tr><td><code>acc_open_past_24mths</code></td><td>近 24 个月新开了几个信贷账户</td><td>能</td></tr>
+<tr><td><code>purpose</code></td><td>借款用途</td><td>能</td></tr>
+<tr><td><code>grade</code>、<code>int_rate</code></td><td>平台给的等级和利率</td><td>不能。这是平台自己判断风险后的结果，只用来算收益</td></tr>
+<tr><td><code>total_pymnt</code></td><td>最后一共还了多少</td><td>不能。放款后才知道</td></tr>
+<tr><td><code>last_fico</code></td><td>最近一次查到的信用分</td><td>不能。违约以后分数才会掉，用它等于看了答案</td></tr>
+<tr><td><code>loan_status</code></td><td>还清，还是坏账</td><td>预测目标</td></tr></tbody></table>
+<p class="cap">一共有 39 个放款后才产生的字段，全部删掉了。</p></details>
+<div class="two"><div><p class="t">平台等级越低，坏账越多</p><svg id="grade" role="img" aria-label="各等级坏账率"></svg><p class="cap">2013 至 2018 年放款、已有结果的贷款。A 到 C 级占全部的 85%。</p></div>
+<div><p class="t">大多数人借钱是为了还别的债</p><svg id="purp" role="img" aria-label="借款用途"></svg><p class="cap">平台只批 660 分以上的申请，所以数据里没有信用很差的人。</p></div></div>
+<h3>为什么只用到 2015 年</h3>
+<p>一笔 36 个月的贷款，要等三年才知道结果，而数据到 2019 年 3 月为止。2016 年以后的贷款里，已经有结果的多半是提前还清或者很早就违约的，拿它们来算坏账率会失真。</p>
+<h3>用过去的贷款，检验以后的贷款</h3>
+<svg id="split" role="img" aria-label="数据按放款时间切分"></svg>
+</section>
+
+<section id="model">
+<h2>预测只比平台自己的等级好一点</h2>
+<p>最后用的模型由一个 LightGBM 和一个 XGBoost 合并而成，AUC 是 0.695。意思是随机挑一个违约的人和一个还清的人，模型有 69.5% 的机会给违约的人打出更高的风险。平台自己的等级是 0.679。</p>
+<p class="t">2015 年贷款上的 AUC</p>
+<svg id="auc" role="img" aria-label="各模型 AUC"></svg>
+<p class="cap">横条从 0.5 开始画，0.5 相当于瞎猜。</p>
+<p>这个数不高，因为很多违约来自失业、生病，申请的时候看不出来。对结果影响最大的五项是信用分、近两年新开的账户数、负债收入比、贷款收入比和年收入，方向都符合常识。</p>
+<h3>真到 2015 年初，准确度会更低</h3>
+<p>训练用的贷款是 2013 到 2014 年放的，可是站在 2015 年 1 月，其中只有 18% 已经知道结果。所以我又做了一次更严格的检验，只用当时确实能拿到的数据。</p>
+<svg id="pit" style="margin-top:16px" role="img" aria-label="严格按时点的 AUC"></svg>
+<p class="cap">从上到下，条件越来越接近真实情况。更早的贷款少了 41 个征信字段，数量也少很多。</p>
+</section>
+
+<section id="rule">
+<h2>先借给最赚钱的人，反而少赚 364 万美元</h2>
+<p>每个月的钱只够满足当月 80% 的申请，我比较了两种办法：</p>
+<table class="st"><thead><tr><th>办法</th><th>怎么排先后</th><th>特点</th></tr></thead><tbody><tr><td>先借给最安全的人</td><td>违约概率从低到高</td><td>不管利率高低</td></tr><tr><td>先借给最赚钱的人</td><td>预期收益从高到低</td><td>利息、违约损失和成本都算上，算出来会亏的不借</td></tr></tbody></table>
+<p class="t">2015 年的净收益（万美元）</p>
+<svg id="strat" role="img" aria-label="放款策略的净收益"></svg>
+<p class="cap">考虑到偶然因素，先借给最赚钱的人大约少赚 187 万到 506 万美元（95% 置信区间），12 个月里有 10 个月更差。它不借算出来会亏的贷款，所以只借出 27.7 亿美元，没有用满 29.0 亿。</p>
+<h3>换台电脑、换个模型，结论变不变？</h3>
+<table class="r"><thead><tr><th>用哪个模型</th><th>最安全的先借</th><th>最赚钱的先借</th><th>相差</th></tr></thead><tbody>
+<tr><td>原来的合并模型（主结果）</td><td><strong>4,159</strong></td><td>3,796</td><td>364</td></tr><tr><td>换到 Windows 重新训练</td><td><strong>4,108</strong></td><td>3,785</td><td>323</td></tr><tr><td>只用一个 LightGBM</td><td><strong>4,130</strong></td><td>3,752</td><td>377</td></tr></tbody></table>
+<p class="cap">2015 年净收益，万美元，因为四舍五入，相差一栏可能差 1。数字会变一点，哪种办法更好没有变。4,159 万是三个里最高的，保留它是因为它最早算出来。数字变化主要来自 XGBoost：它随机抽样的结果在两个系统上不一样。</p>
+<h3>为什么算得更细，反而赚得更少</h3>
+<p>预期收益排在前面的，是利率高、模型又觉得风险不大的人。这些人里，很多是模型看走了眼的。</p>
+<p class="t">各等级贷款，模型以为能赚多少、实际赚了多少（万美元）</p>
+<svg id="plan" role="img" aria-label="计划与实际净收益"></svg>
+<p class="cap">2015 年全部贷款。A 级比预想的好，C 级以下差得很远。D 级以为能赚 1,363 万，实际亏了 417 万。</p>
+<p>大部分贷款两种办法都会借，差别在各自多选的那一部分。把它们单独拿出来看，就更清楚了。</p>
+<table class="r"><thead><tr><th></th><th>只有“最安全”会选</th><th>只有“最赚钱”会选</th></tr></thead><tbody>
+<tr><td>笔数</td><td>35,314</td><td>24,764</td></tr><tr><td>平均利率</td><td>7.0%</td><td>15.9%</td></tr><tr><td>模型估计的违约率</td><td>8.8%</td><td>23.4%</td></tr><tr><td>实际违约率</td><td>8.0%</td><td><strong>27.2%</strong></td></tr><tr><td>净收益</td><td>−264 万美元</td><td><strong>−628 万美元</strong></td></tr></tbody></table>
+<p>这两部分其实都亏，钱是在两边都选中的贷款上赚到的。“最赚钱”多选的那些人，模型以为 23.4% 会违约，实际是 27.2%，亏得也更多。这种现象叫“赢家诅咒”：排在最前面的，往往是被高估得最多的。</p>
+<h3>资金成本一变，最好的办法也会变</h3>
+<table class="r"><thead><tr><th>每年的资金成本</th><th>全部借出</th><th>最安全的先借</th><th>最赚钱的先借</th></tr></thead><tbody>
+<tr><td>0%</td><td><strong>20,470</strong></td><td>19,479</td><td>18,919</td></tr><tr><td>2%</td><td>10,917</td><td><strong>11,819</strong></td><td>11,294</td></tr><tr><td>4%</td><td>1,364</td><td><strong>4,159</strong></td><td>3,796</td></tr><tr><td>6%</td><td>−8,189</td><td>−3,501</td><td><strong>−243</strong></td></tr></tbody></table>
+<p class="cap">净收益，万美元，加粗的是每行最好的。成本到 6% 时几乎都亏，会主动少借的那种反而最好。所以“先借给最安全的人最好”，只在 2% 到 4% 的假设下成立。</p>
+</section>
+
+<section id="watch">
+<h2>分数看着没变，风险已经涨上去了</h2>
+<p>放款以后，行业里常用 PSI 检查借款人有没有变化，超过 0.1 就要留意。2013 到 2017 年，模型分数的 PSI 最高只有 0.024，看上去一切正常。</p>
+<p class="t">放款后 12 个月内就违约的比例</p>
+<svg id="mon" role="img" aria-label="早期坏账率"></svg>
+<p>实际的线却越走越高。2016 年第三季度，按分数推算应该是 4.7%，实际是 6.7%。借款人的样子没怎么变，同样分数的人却更容易还不上了。PSI 只看人群，发现不了这件事，得把实际坏账和预期坏账放在一起比。</p>
+</section>
+
+<section id="fail">
+<h2>试过但没用上的方法</h2>
+<table class="st"><thead><tr><th>方法</th><th>想法</th><th>结果</th></tr></thead><tbody>
+<tr><td>限制整体损失率</td><td>挑贷款时多加一条：总损失不能超过上限</td><td>计划里每一档都达标，用实际还款检验，每一档都超了</td></tr>
+<tr><td>传统评分卡</td><td>银行常用，每一分都能解释</td><td>AUC 0.672，比平台等级还低一点</td></tr>
+<tr><td>调整利率和额度</td><td>给每个人算最合适的报价</td><td>数据里没有“换个利率客户还借不借”，只能靠假设，没有当成果</td></tr></tbody></table>
+</section>
+
+<section id="limit">
+<h2>还有哪些不足</h2>
+<p><strong>主要策略不是完全事先选定的。</strong>用 2014 年第四季度的贷款比较时，两种办法几乎打平，1,248 万对 1,246 万美元，差距是 2015 年才拉开的。而且我的代码一开始漏掉了“先借给最安全的人”这个选项，看过 2015 年的结果才补进比较。</p>
+<p><strong>2015 年的数据不是第一次用。</strong>项目早期已经看过，不能算完全没见过的测试。</p>
+<p><strong>只有获批的贷款。</strong>被拒绝的人后来会怎样，数据里没有，所以回答不了哪些被拒的人其实该批。</p>
+<p><strong>成本是假设的。</strong>页面上的净收益用来比较不同办法，不是真实利润。</p>
+<p><strong>来自美国。</strong>不能直接搬到国内。</p>
+</section>
+
+<section id="code">
+<h2>代码</h2>
+<p>用 Python 写成，<a href="https://github.com/Bowang999/Bowang999/tree/main/credit-risk-lendingclub">代码和研究报告在 GitHub</a>。数据需要自己从 Kaggle 下载。放款策略部分跑一遍约 6 分钟，不需要显卡。</p>
+<p class="cap">数据集：All Lending Club loan data，Kaggle。<br>Bo Wang，University of Cambridge</p>
+</section>
+</main>
+</div>
+
+<script>
+{
+const CUR=[[30, 76483, 1086.2, 5.22, 88.274, 21.113], [35, 90054, 1267.2, 5.65, 103.975, 25.655], [40, 103897, 1448.2, 6.25, 118.801, 29.297], [45, 117890, 1629.3, 6.83, 133.066, 32.337], [50, 132226, 1810.3, 7.43, 146.984, 35.078], [55, 146676, 1991.3, 8.01, 161.429, 38.31], [60, 161278, 2172.4, 8.62, 174.349, 40.034], [65, 176049, 2353.4, 9.25, 186.876, 41.374], [70, 191119, 2534.4, 9.89, 198.733, 42.069], [75, 206407, 2715.5, 10.54, 210.089, 42.294], [80, 221658, 2896.5, 11.22, 220.593, 41.593], [85, 236985, 3077.5, 11.96, 229.348, 39.204], [90, 252350, 3258.6, 12.74, 236.568, 35.292], [95, 267802, 3439.6, 13.67, 240.762, 28.326], [100, 282787, 3620.6, 14.88, 237.068, 13.639]],MON=[["13Q1", 4.32, 4.39], ["13Q2", 4.39, 4.22], ["13Q3", 4.33, 4.1], ["13Q4", 3.96, 4.03], ["14Q1", 4.08, 4.36], ["14Q2", 4.52, 4.44], ["14Q3", 4.79, 4.48], ["14Q4", 5.05, 4.89], ["15Q1", 4.94, 4.78], ["15Q2", 5.31, 4.72], ["15Q3", 5.23, 4.54], ["15Q4", 5.48, 4.49], ["16Q1", 5.98, 4.56], ["16Q2", 6.43, 4.58], ["16Q3", 6.73, 4.65], ["16Q4", 6.23, 4.34], ["17Q1", 5.56, 4.07], ["17Q2", 5.93, 4.07]];
+const $=i=>document.getElementById(i),INK='#16202a',MU='#6b7680',DEEP='#1d5c4d',GR='#b4bdc3',RED='#c9402f',V=[];
+const nf=x=>(Math.round(x)<0?'−':'')+Math.abs(Math.round(x)).toLocaleString('en-US');
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.z||14}" fill="${o.c||'#3b4650'}" text-anchor="${o.a||'start'}" ${o.b?'font-weight="650"':''}>${s}</text>`;
+const put=(id,W,H,h)=>{const s=$(id);s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h};
+// 资金成本只影响占用资金的费用，排序不变，所以任意成本下的净收益都能从已有结果推出（单位：万美元）
+const FND=CUR.map(r=>(r[4]-r[5]-30*r[1]/1e6)/1.125),net=(i,c)=>(CUR[i][5]+FND[i]*(1-c/4))*100,LAST=CUR.length-1,rnd=(i,c)=>net(LAST,c)*CUR[i][0]/100;
+let k=10,c=4;
+function map(){
+ const s=$('map'),W=s.clientWidth,H=Math.min(440,Math.max(310,W*.6)),L=50,R=14,Tp=14,B=44,w=W-L-R,h=H-Tp-B,A=CUR.map((_,i)=>net(i,c)),Z=CUR.map((_,i)=>rnd(i,c));
+ let hi=Math.max(0,...A,...Z),lo=Math.min(0,...A,...Z);const st=[500,1000,2000,5000,10000].find(q=>(hi-lo)/q<=5)||10000;hi=Math.ceil(hi/st)*st;lo=Math.floor(lo/st)*st;
+ const X=i=>L+(CUR[i][0]-30)/70*w,Y=v=>Tp+(hi-v)/(hi-lo)*h;let o='';
+ const P=q=>q.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).join(' ');
+ o+=`<polygon points="${P(A)} ${Z.map((v,i)=>X(i).toFixed(1)+','+Y(v).toFixed(1)).reverse().join(' ')}" fill="${DEEP}" fill-opacity=".16"/>`;
+ for(let v=lo;v<=hi;v+=st)o+=`<line x1="${L}" x2="${L+w}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v?'#e6e9eb':'#7f8a92'}"/>`+T(L-8,Y(v)+5,nf(v),{a:'end',z:13,c:MU});
+ o+=`<polyline points="${P(Z)}" fill="none" stroke="${MU}" stroke-width="2" stroke-dasharray="5 4"/><polyline points="${P(A)}" fill="none" stroke="${DEEP}" stroke-width="3.5" stroke-linejoin="round"/>`;
+ const b=A.indexOf(Math.max(...A));
+ if(b!=k)o+=`<circle cx="${X(b)}" cy="${Y(A[b])}" r="5" fill="${DEEP}"/>`+T(Math.min(X(b),L+w-20),Y(A[b])-12,'最高',{a:b?'middle':'start',z:13.5,c:DEEP,b:1});
+ o+=`<line x1="${X(k)}" x2="${X(k)}" y1="${Y(A[k])}" y2="${Y(Z[k])}" stroke="${INK}" stroke-width="1.5"/><circle cx="${X(k)}" cy="${Y(Z[k])}" r="4.5" fill="${MU}"/><circle cx="${X(k)}" cy="${Y(A[k])}" r="10" fill="#fff" stroke="${INK}" stroke-width="3.5"/>`;
+ for(const p of[30,40,50,60,70,80,90,100])if(W>480||[30,60,80,100].includes(p))o+=T(L+(p-30)/70*w,H-22,p+'%',{a:p==30?'start':p==100?'end':'middle',z:13,c:MU});
+ o+=T(L+w,H-2,'手里的钱能满足多少申请',{a:'end',z:13,c:MU});
+ put('map',W,H,o);s._g={L,w};
+ $('ht').textContent='先借给最安全的人，比随机借多赚多少（净收益，万美元）';$('os').textContent=CUR[k][0]+'%';$('of').textContent=c+'%';$('sh').value=CUR[k][0];
+ $('rt').innerHTML=[['借出的钱',(CUR[k][2]/100).toFixed(1)+' 亿美元'],['其中违约的',CUR[k][3].toFixed(1)+'%'],['先借给最安全的人，净赚','<strong>'+nf(A[k])+' 万美元</strong>'],['随机借同样多，净赚',nf(Z[k])+' 万美元']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+ const bs=CUR[b][0];
+ $('say').innerHTML=(k==LAST?'所有申请都满足，就没有挑选，和随机借一样。':`用模型挑人，多赚 ${nf(A[k]-Z[k])} 万美元。`)+(A[b]<=0?`资金成本太高，借多少都亏，图里最好的是少借。`:b==k?'这已经是净收益最高的位置。':b==LAST?'资金几乎不要钱时，全借出去赚得最多。':k<b?`再多借一些会赚得更多，到 ${bs}% 时最高。`:`借到 ${bs}% 时赚得最多，再往后，新增的人违约太多，反而拖低收益。`);
+}
+$('sh').oninput=e=>{k=CUR.findIndex(r=>r[0]==+e.target.value);map()};$('fc').oninput=e=>{c=+e.target.value;map()};
+const drag=e=>{const s=$('map'),r=s.getBoundingClientRect(),g=s._g;k=Math.max(0,Math.min(LAST,Math.round((e.clientX-r.left-g.L)/g.w*LAST)));map()};
+$('map').style.touchAction='pan-y';$('map').onpointerdown=e=>{$('map').setPointerCapture(e.pointerId);drag(e)};$('map').onpointermove=e=>{if(e.buttons)drag(e)};
+V.push(map);
+
+// 单笔贷款：参数按利率分五档，来自训练期
+const BN=[[9.67,.84006,.34502,1.35077,1.33970],[11.99,.83013,.33040,1.35435,1.34268],[13.98,.81614,.34791,1.34305,1.31653],[16.29,.81071,.33310,1.34779,1.31792],[1e9,.79293,.34733,1.34139,1.27533]];
+function loan(){const a=+$('ca').value,r=+$('cr').value,p=+$('cp').value/100,m=r/1200,ti=36*m/(1-(1+m)**-36)-1,b=BN.find(z=>r<=z[0]);
+ const f=p=>{const y=(1-p)*b[3]+p*b[4];return[(1-p)*b[1]*ti*a,-p*b[2]*a,-a*y*.045,-30]},e=f(p),t=e.reduce((x,y)=>x+y);
+ $('oa').textContent=a.toLocaleString('en-US')+' 美元';$('or').textContent=r.toFixed(2)+'%';$('oc').textContent=(p*100).toFixed(1)+'%';
+ const s=$('calc'),W=s.clientWidth,D=[['预期利息',e[0]],['违约损失',e[1]],['资金和服务',e[2]],['固定成本',e[3]],['预期净收益',t]],L=92,R=66,rh=38;let lo=0,hi=0,q=0;D.slice(0,4).forEach(d=>{q+=d[1];lo=Math.min(lo,q);hi=Math.max(hi,q)});const x=v=>L+(v-lo)/(hi-lo||1)*(W-L-R);let h=`<line x1="${x(0)}" x2="${x(0)}" y1="0" y2="${rh*5}" stroke="#7f8a92"/>`;q=0;
+ D.forEach((d,i)=>{const y=i*rh,s0=i==4?0:q,s1=i==4?t:q+d[1];if(i<4)q=s1;const l=Math.min(s0,s1),g=Math.max(s0,s1);h+=T(0,y+24,d[0],{c:INK,b:i==4})+`<rect x="${x(l)}" y="${y+8}" width="${Math.max(2,x(g)-x(l))}" height="22" fill="${i==4?(t<0?RED:DEEP):i?GR:'#8fb3a8'}"/>`+T(x(g)+7,y+24,nf(d[1]),{c:INK,b:i==4})});
+ put('calc',W,rh*5,h);
+ let z0=0,z1=1;for(let i=0;i<40;i++){const z=(z0+z1)/2;f(z).reduce((x,y)=>x+y)>0?z0=z:z1=z}
+ $('cs').textContent=(t>=0?`预期净赚 ${nf(t)} 美元。`:`预期亏 ${nf(-t)} 美元。`)+(z0>.001?`在这个利率下，违约概率高过 ${(z0*100).toFixed(1)}% 就不划算了。`:'在这个利率下，就算一定还清也不划算。')+'单位都是美元。'}
+['ca','cr','cp'].forEach(i=>$(i).oninput=loan);V.push(loan);
+
+function bars(id,D,f,o={}){const W=$(id).clientWidth,rh=o.rh||34,L=Math.min(o.L||90,W*.5),R=o.R||66,z=o.min||0,m=Math.max(...D.map(d=>d[1]))-z;let h='';
+ D.forEach((d,i)=>{const y=i*rh,w=(W-L-R)*(d[1]-z)/m;h+=T(0,y+21,d[0],{c:d[2]?INK:'#3b4650',b:d[2]})+`<rect x="${L}" y="${y+6}" width="${Math.max(1,w)}" height="${rh-14}" fill="${d[2]?DEEP:GR}"/>`+T(L+w+7,y+21,f(d[1]),{c:INK,b:d[2]})});put(id,W,D.length*rh,h)}
+const pc=x=>x.toFixed(1)+'%',n3=x=>x.toFixed(3);
+V.push(()=>bars('grade',[['A 级',5.8],['B 级',12.8],['C 级',20.7],['D 级',27.3],['E 级',33.1],['F 级',38.6],['G 级',49.0,1]],pc,{L:52}));
+V.push(()=>bars('purp',[['合并债务',54,1],['还信用卡',24],['其他用途',22]],x=>x+'%',{L:80}));
+V.push(()=>bars('auc',[['只看信用分',.6015],['评分卡，17 个变量',.672],['平台自己的等级',.679],['LightGBM',.694],['几个模型合并',.695,1]],n3,{L:146,min:.5}));
+V.push(()=>bars('pit',[['事后来看，全部字段',.693],['去掉早年没有的字段',.669],['数量减到和早年一样多',.659],['只用当时已知结果的贷款',.631,1]],n3,{L:184,min:.5}));
+V.push(()=>bars('strat',[['随机借',1091],['先借给最赚钱的人',3796],['先借给最安全的人',4159,1]],nf,{L:142,rh:40}));
+V.push(()=>{const W=$('split').clientWidth,S=[[0,18,'训练模型','172,377 笔','12.7%','2013 年 1 月起','#1d5c4d'],[18,21,'调准概率','40,595 笔','13.6%','2014 年 7 月起','#7ba69a'],[21,24,'选策略','50,020 笔','14.5%','2014 年 10 月起','#b3cbc4'],[24,36,'最后检验','282,787 笔','14.9%','2015 年 1 月起',INK]],n=W<560;let h='';
+ S.forEach(([a,b,t,q,r,d,col],i)=>{const x=a/36*W,w=(b-a)/36*W;h+=`<rect x="${x}" y="8" width="${w-2}" height="34" fill="${col}"/>`;const y=72+i*28;h+=`<rect x="0" y="${y-11}" width="12" height="12" fill="${col}"/>`+T(20,y,t,{c:INK,b:1})+(n?T(92,y,d,{z:13.5}):T(120,y,d))+(n?T(W,y,r,{a:'end'}):T(W*.52,y,q,{a:'end'})+T(W,y,'坏账 '+r,{a:'end'}))});$('split').style.marginTop='14px';put('split',W,172,h)});
+V.push(()=>{const W=$('plan').clientWidth,D=[['A 级',388,607],['B 级',2412,1368],['C 级',2675,389],['D 级',1363,-417],['E 级',302,-450]],L=52,R=46,rh=46,x=v=>L+34+(v+500)/3200*(W-L-R-34);let h=`<circle cx="${L+7}" cy="8" r="6" fill="${GR}"/>`+T(L+20,13,'模型以为')+`<circle cx="${L+107}" cy="8" r="6" fill="${DEEP}"/>`+T(L+120,13,'实际')+`<line x1="${x(0)}" x2="${x(0)}" y1="24" y2="${30+5*rh}" stroke="#7f8a92"/>`;
+ D.forEach(([t,a,b],i)=>{const y=50+i*rh,q=b<0?RED:DEEP;h+=T(0,y+5,t,{c:INK})+`<line x1="${x(a)}" x2="${x(b)}" y1="${y}" y2="${y}" stroke="${q}" stroke-width="3"/><circle cx="${x(a)}" cy="${y}" r="7" fill="${GR}"/><circle cx="${x(b)}" cy="${y}" r="7" fill="${q}"/>`+(a>b?T(x(a)+12,y+5,nf(a),{z:13.5})+T(x(b)-12,y+5,nf(b),{z:13.5,a:'end',b:1,c:INK}).replace('<text','<text paint-order="stroke" stroke="#fff" stroke-width="5"'):T(x(b)+12,y+5,nf(b),{z:13.5,b:1,c:INK})+T(x(a),y-13,nf(a),{z:13.5,a:'middle'}))});put('plan',W,34+5*rh,h)});
+V.push(()=>{const W=$('mon').clientWidth,H=270,L=34,R=8,n=MON.length,x=i=>L+i/(n-1)*(W-L-R),y=v=>16+(7-v)/4*(H-52);let h='';for(const v of[3,4,5,6,7])h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e6e9eb"/>`+T(0,y(v)+5,v+'%',{z:13,c:MU});
+ const P=j=>MON.map((m,i)=>x(i)+','+y(m[j])).join(' ');h+=`<polyline points="${P(2)}" fill="none" stroke="#8b979f" stroke-width="2.5"/><polyline points="${P(1)}" fill="none" stroke="${DEEP}" stroke-width="3"/>`;
+ MON.forEach((m,i)=>{if(m[0].endsWith('Q1'))h+=T(x(i),H-6,'20'+m[0].slice(0,2),{a:i?'middle':'start',z:13,c:MU})});const p=MON.findIndex(m=>m[0]=='16Q3');h+=`<circle cx="${x(p)}" cy="${y(MON[p][1])}" r="6" fill="${DEEP}"/>`+T(x(p)-12,y(MON[p][1])+3,'实际 '+MON[p][1].toFixed(1)+'%',{a:'end',b:1,c:DEEP})+T(x(p)-14,y(MON[p][2])+28,'按分数推算 '+MON[p][2].toFixed(1)+'%',{a:'end',c:MU,b:1});put('mon',W,H,h)});
+const all=()=>V.forEach(f=>f());all();let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=lw){lw=innerWidth;all()}});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+e.target.id))}),{rootMargin:'-15% 0px -75% 0px'});document.querySelectorAll('section').forEach(s=>io.observe(s));
+
+}
+</script>
+</body>
+</html>

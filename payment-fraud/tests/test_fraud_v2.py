@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""交易反欺诈升级的回归测试： python -m pytest -q tests
+"""回归测试： python -m pytest -q tests
 特征与策略测试只用合成事件；标 needs_model 的测试在没有训练产物时跳过；Redis 测试在没有设置 FRAUD_TEST_REDIS 时跳过。"""
 import os
 import sys
@@ -54,6 +54,29 @@ def random_events(n=400, seed=0):
     r = np.random.default_rng(seed)
     t = np.sort(r.integers(86400 * 5, 86400 * 5 + 40000 * 20, n) // 500 * 500)          # 故意制造大量并列时间戳
     return [ev(i, int(t[i]), float(r.integers(1, 200)), int(r.integers(1, 6)), None if r.random() < .1 else float(r.integers(1, 3)), None if r.random() < .05 else float(t[i] // 86400), None if r.random() < .5 else str(r.integers(1, 4)), None if r.random() < .2 else str(r.integers(1, 3)), str(r.integers(1, 3))) for i in range(n)]
+
+
+def test_locations_can_be_set(tmp_path):
+    """数据、缓存、结果的位置可以用环境变量指定；没有数据时报错要说清楚去哪里找。"""
+    import subprocess
+    e = dict(os.environ, FRAUD_DATA_DIR=str(tmp_path / "数据"), FRAUD_CACHE_DIR=str(tmp_path / "缓存"), FRAUD_RESULTS_DIR=str(tmp_path / "结果"), PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
+    code = "import fraud_lib as F; print(F.CACHE); print(F.OUT); F.load_raw()"
+    r = subprocess.run([sys.executable, "-c", code], cwd=ROOT / "src", env=e, capture_output=True, text=True, encoding="utf-8")
+    assert str(tmp_path / "缓存") in r.stdout and str(tmp_path / "结果") in r.stdout
+    assert r.returncode != 0 and "FRAUD_DATA_DIR" in r.stderr and str(tmp_path / "数据") in r.stderr
+
+
+def test_booster_roundtrip_in_chinese_path(tmp_path):
+    """模型写进中文路径再读回来，预测逐位相同（Windows 上 LightGBM 自己读写中文路径会失败）。"""
+    import lightgbm as lgb
+    r = np.random.default_rng(0)
+    x = r.normal(size=(500, 4))
+    y = (x[:, 0] + r.normal(size=500) > 0).astype(int)
+    m = lgb.train(dict(objective="binary", verbose=-1, num_threads=1), lgb.Dataset(x, y), 10)
+    f = tmp_path / "模型文件"
+    f.mkdir()
+    F.save_booster(m, f / "模型.txt", 7)
+    assert np.array_equal(F.load_booster(f / "模型.txt").predict(x), m.predict(x, num_iteration=7))
 
 
 def test_online_equals_offline_with_ties_and_missing():

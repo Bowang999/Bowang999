@@ -19,12 +19,11 @@ NAMES = {"u_n": "同一代理用户此前交易数", "u_amt_ratio": "金额 / �
 
 class FraudEngine:
     def __init__(s, store=None, idem_size=200000):
-        import lightgbm as lgb
         lock = json.load(open(OUT / "08_locked_policy.json", encoding="utf-8"))
         assert lock["model"] == "L1", "服务只实现了单模型主策略 L1"
         s.lock = lock
         s.meta = json.load(open(CACHE / "meta_L1.json"))
-        s.model = lgb.Booster(model_file=str(CACHE / "model_L1.txt"))
+        s.model = load_booster(CACHE / "model_L1.txt")
         s.enc = Encoder(json.load(open(CACHE / "encoder.json", encoding="utf-8")))
         s.fe, s.cost = OnlineFeatures(store), Cost(CFG)
         s.done, s.idem = OrderedDict(), idem_size

@@ -1,0 +1,161 @@
+{
+  "fraud": {
+    "source": "probs_fraud.npz",
+    "targets": {
+      "auto_precision": 0.8,
+      "pass_recall": 0.8
+    },
+    "t_high": 0.38402400510056206,
+    "t_low": 0.027250310966304828,
+    "valid": {
+      "auto_share": 0.020475552106117265,
+      "auto_precision": 0.8001378359751895,
+      "auto_recall": 0.4468822170900693,
+      "review_share": 0.09530797996189938,
+      "review_pos_rate": 0.13591945513769618,
+      "pass_share": 0.8842164679319834,
+      "final_recall": 0.8002309468822171,
+      "missed_in_pass": 519,
+      "wrongly_auto_disposed_share_of_safe": 0.004248026132684899,
+      "review_volume_saved_vs_full_review": 0.9046920200381006
+    },
+    "test": {
+      "auto_share": 0.01700985538659532,
+      "auto_precision": 0.7202588352414137,
+      "auto_recall": 0.3560531496062992,
+      "review_share": 0.10524265926101534,
+      "review_pos_rate": 0.12831858407079647,
+      "pass_share": 0.8777474853523893,
+      "final_recall": 0.7485236220472441,
+      "missed_in_pass": 1022,
+      "wrongly_auto_disposed_share_of_safe": 0.0049279225562063765,
+      "review_volume_saved_vs_full_review": 0.8947573407389846
+    },
+    "sensitivity": [
+      {
+        "auto_precision_target": 0.6,
+        "recall_target": 0.7,
+        "auto_share": 0.03492566125918651,
+        "auto_precision": 0.49696969696969695,
+        "review_share": 0.033223829037829784,
+        "final_recall": 0.6338582677165354
+      },
+      {
+        "auto_precision_target": 0.6,
+        "recall_target": 0.8,
+        "auto_share": 0.03492566125918651,
+        "auto_precision": 0.49696969696969695,
+        "review_share": 0.08732685338842415,
+        "final_recall": 0.7485236220472441
+      },
+      {
+        "auto_precision_target": 0.6,
+        "recall_target": 0.9,
+        "auto_share": 0.03492566125918651,
+        "auto_precision": 0.49696969696969695,
+        "review_share": 0.17929352795746267,
+        "final_recall": 0.8506397637795275
+      },
+      {
+        "auto_precision_target": 0.7,
+        "recall_target": 0.7,
+        "auto_share": 0.024105056389067632,
+        "auto_precision": 0.615033368458026,
+        "review_share": 0.044044433907948655,
+        "final_recall": 0.6338582677165354
+      },
+      {
+        "auto_precision_target": 0.7,
+        "recall_target": 0.8,
+        "auto_share": 0.024105056389067632,
+        "auto_precision": 0.615033368458026,
+        "review_share": 0.09814745825854303,
+        "final_recall": 0.7485236220472441
+      },
+      {
+        "auto_precision_target": 0.7,
+        "recall_target": 0.9,
+        "auto_share": 0.024105056389067632,
+        "auto_precision": 0.615033368458026,
+        "review_share": 0.19011413282758152,
+        "final_recall": 0.8506397637795275
+      },
+      {
+        "auto_precision_target": 0.8,
+        "recall_target": 0.7,
+        "auto_share": 0.01700985538659532,
+        "auto_precision": 0.7202588352414137,
+        "review_share": 0.05113963491042097,
+        "final_recall": 0.6338582677165354
+      },
+      {
+        "auto_precision_target": 0.8,
+        "recall_target": 0.8,
+        "auto_share": 0.01700985538659532,
+        "auto_precision": 0.7202588352414137,
+        "review_share": 0.10524265926101534,
+        "final_recall": 0.7485236220472441
+      },
+      {
+        "auto_precision_target": 0.8,
+        "recall_target": 0.9,
+        "auto_share": 0.01700985538659532,
+        "auto_precision": 0.7202588352414137,
+        "review_share": 0.19720933383005385,
+        "final_recall": 0.8506397637795275
+      },
+      {
+        "auto_precision_target": 0.9,
+        "recall_target": 0.7,
+        "auto_share": 0.008390625529176686,
+        "auto_precision": 0.8678102926337034,
+        "review_share": 0.059758864767839606,
+        "final_recall": 0.6338582677165354
+      },
+      {
+        "auto_precision_target": 0.9,
+        "recall_target": 0.8,
+        "auto_share": 0.008390625529176686,
+        "auto_precision": 0.8678102926337034,
+        "review_share": 0.11386188911843398,
+        "final_recall": 0.7485236220472441
+      },
+      {
+        "auto_precision_target": 0.9,
+        "recall_target": 0.9,
+        "auto_share": 0.008390625529176686,
+        "auto_precision": 0.8678102926337034,
+        "review_share": 0.2058285636874725,
+        "final_recall": 0.8506397637795275
+      }
+    ],
+    "recalibrated_on_half_test": {
+      "t_high": 0.5376180075565056,
+      "t_low": 0.019447298898301532,
+      "calib_half": {
+        "auto_share": 0.012547837572391371,
+        "auto_precision": 0.8002699055330634,
+        "auto_recall": 0.29370975730559684,
+        "review_share": 0.14444406814102348,
+        "review_pos_rate": 0.11992966002344665,
+        "pass_share": 0.8430080942865852,
+        "final_recall": 0.8003962357602774,
+        "missed_in_pass": 403,
+        "wrongly_auto_disposed_share_of_safe": 0.002594897869729114,
+        "review_volume_saved_vs_full_review": 0.8555559318589765
+      },
+      "eval_half": {
+        "auto_share": 0.013513055847190706,
+        "auto_precision": 0.7807017543859649,
+        "auto_recall": 0.30464547677261616,
+        "review_share": 0.14424086429369729,
+        "review_pos_rate": 0.11857243484386006,
+        "pass_share": 0.842246079859112,
+        "final_recall": 0.7985330073349634,
+        "missed_in_pass": 412,
+        "wrongly_auto_disposed_share_of_safe": 0.0030696907505832413,
+        "review_volume_saved_vs_full_review": 0.8557591357063027
+      }
+    }
+  }
+}

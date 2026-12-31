@@ -1,15 +1,21 @@
 """Paths and the choices fixed before any model was fitted. Nothing else in the project is machine-specific."""
+import json
+import os
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent
-RAW = ROOT / 'data' / 'raw'
-WORK = ROOT / 'work'          # intermediate files (can be deleted and rebuilt)
-RES = ROOT / 'results'        # tables and figures
-for d in (WORK, RES): d.mkdir(exist_ok=True)
+# where things live: environment variable > configs/local.json (stays on this machine) > the default folder. Relative paths start here.
+_f = ROOT / 'configs' / 'local.json'
+_local = json.loads(_f.read_text(encoding='utf-8')) if _f.exists() else {}
+def _place(env, key, default): return (ROOT / Path(os.environ.get(env) or _local.get(key) or default).expanduser()).resolve()
+RAW = _place('CREDIT_DATA_DIR', 'data_dir', 'data/raw')
+WORK = _place('CREDIT_WORK_DIR', 'work_dir', 'work')          # intermediate files (can be deleted and rebuilt)
+RES = _place('CREDIT_RESULTS_DIR', 'results_dir', 'results')  # tables and figures
+for d in (WORK, RES): d.mkdir(parents=True, exist_ok=True)
 
 def raw_file(stem):
     """Finds accepted_/rejected_2007_to_2018Q4 as .csv or .csv.gz, also inside the folder Kaggle's zip creates."""
     hits = [f for f in RAW.rglob('*') if f.is_file() and f.name.lower().startswith(stem.lower()) and f.name.lower().endswith(('.csv', '.csv.gz'))]
-    assert hits, f'{stem}: file not found under {RAW}'
+    assert hits, f'{stem}: file not found under {RAW}. Download it as described in README.md, or point CREDIT_DATA_DIR at the folder'
     return sorted(hits, key=lambda f: f.name.lower().endswith('.gz'))[0]   # prefer the plain csv (faster to read)
 
 # ---- sample and split, fixed on 2026-12-10 after checking field availability and before fitting any model

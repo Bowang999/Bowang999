@@ -2,8 +2,10 @@
 Fixed before running (2026-12-10): candidates below; the winner is the one with the highest AUC on the VALIDATION window;
 it is then refitted on train + validation with 1.2x its validation-chosen number of trees and scored once on the 2015 test loans.
 The 2015 test set was already looked at in step 03, so this is no longer an untouched test; that is stated wherever the result is quoted.
+XGBoost depends on the build: the same version 3.2.0 gives slightly different trees on Linux (xgboost), Linux (xgboost-cpu) and Windows, so the
+validation winner can flip between 'blend' and 'lgbm_fe_slow' (they differ by about 0.0002 AUC). CREDIT_FINAL=blend fixes the original choice; the default is auto.
 Resumable: every candidate's predictions are cached in work/08/.   usage: python 08_stronger_model.py [seconds]"""
-import sys,json,time,warnings
+import os,sys,json,time,warnings
 from pathlib import Path
 import numpy as np,pandas as pd
 from sklearn.metrics import roc_auc_score
@@ -57,6 +59,7 @@ lg=lambda p:np.log(np.clip(p,1e-6,1-1e-6)/(1-np.clip(p,1e-6,1-1e-6)))
 bl=max((n for n in res if n.startswith('lgbm_fe')),key=lambda n:res[n]['auc_valid']);bx=max((n for n in res if n.startswith('xgb')),key=lambda n:res[n]['auc_valid'])
 pb=(lg(res[bl]['p'])+lg(res[bx]['p']))/2;res['blend_best_lgbm_xgb']=dict(trees=0,auc_valid=roc_auc_score(y[va],pb[va]),auc_test=roc_auc_score(y[te],pb[te]),p=pb,parts=[bl,bx])
 win=max(res,key=lambda n:res[n]['auc_valid']);print('winner on validation:',win,flush=True)
+if os.environ.get('CREDIT_FINAL','auto')=='blend':win='blend_best_lgbm_xgb';print('fixed by CREDIT_FINAL:',win,flush=True)
 # ---- refit the winner on train + validation and score the test loans
 f=C8/'final.json'
 if not f.exists():
@@ -74,6 +77,12 @@ rows=[dict(model=n,trees=r['trees'],auc_valid=r['auc_valid'],auc_test=r['auc_tes
 rows.append(dict(model='step-03 LightGBM, refitted on train+valid',trees=np.nan,auc_valid=np.nan,auc_test=roc_auc_score(y[te],p0[te]),ks_test=ks(y[te],p0[te]),fitted_on='train+valid',chosen=False))
 rows.append(dict(model=f'FINAL: {win}, refitted on train+valid',trees=np.nan,auc_valid=np.nan,auc_test=fin['auc_test'],ks_test=ks(y[te],pf[te]),fitted_on='train+valid',chosen=True))
 out=pd.DataFrame(rows);out.to_csv(RES/'08_stronger_model.csv',index=False);pd.set_option('display.width',200);print(out.round(4).to_string())
+# ---- same approval rate for both models: approve the loans whose PD is at or below the model's own 2015 quantile (an after-the-fact cut, for comparing models only)
+fx=[];q=d[te];net=(q.total_pymnt-q.funded_amnt).to_numpy()
+for a_ in (.9,.8,.7):
+    for n,p in (('step-03 LightGBM',res['lgbm_step03']['p'][te]),('final blend' if len(fin['parts'])>1 else 'final model',pf[te])):
+        k_=p<=np.quantile(p,a_);fx.append(dict(approve=a_,model=n,bad_rate=y[te][k_].mean(),profit_musd=round(float(pd.Series(net[k_]).sum())/1e6,5)))
+fx=pd.DataFrame(fx);fx.to_csv(RES/'08_bad_rate_at_fixed_approval.csv',index=False);print(fx.round(4).to_string())
 # is the difference on the test loans larger than sampling noise? bootstrap over loans, final model vs step-03 LightGBM (both as first fitted, and both refitted)
 rng=np.random.default_rng(0);yt=y[te];a,b,c=res['lgbm_step03']['p'][te],pf[te],p0[te];dif=[];dif2=[]
 for _ in range(200):
