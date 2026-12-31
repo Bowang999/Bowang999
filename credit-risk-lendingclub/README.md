@@ -42,6 +42,7 @@ src/05_monitoring.py         PSI by quarter, vintage curves, early-default ranki
 src/06_reject_inference.py   approved vs declined applicants, IPW and fuzzy augmentation
 src/07_figures.py            three figures
 src/09-16                    decision layer; shared functions in src/decision_lib.py
+src/18                       one-off check on the early-2016 batch
 configs/      decision-layer assumptions (json)
 tests/        regression tests
 results/      tables (csv) and figures; decision_v1/ holds steps 09-16
@@ -67,6 +68,8 @@ Replay of 2015 loans, each month limited to 80% of requested capital, economic p
 | Highest expected return first | 13.6% | 86.9 | 38.0 |
 
 Ranking by expected return looks better on paper and does worse in replay, because losses on high-rate loans are underestimated and the ranking selects exactly those loans. With a 6% funding cost the order reverses.
+
+**New-batch check.** One further test on 50,060 matured loans issued in January-February 2016, never used for training, calibration or policy replay. The rules were locked before computing (`docs/补充检验方案.md`, `results/extra_2016/LOCK.json`) and the test was run once. Lowest-PD-first beat highest-expected-return by USD 1.71m (95% interval 0.92 to 2.52), also when the 1.1% unresolved loans are assumed all repaid or all lost. Default risk was under-predicted (13.3% against 14.8%), so both policies earned far less than planned. To repeat it, run `python run_all.py --only 18 --out <folder>` on a folder that already holds the results of steps 02-12, after `lock` as described at the top of `src/18_new_batch_2016.py`.
 
 **Range across versions.** The replay was repeated on Windows. Lowest-PD-first earned USD 41.6m with the original blended model (the main result), 41.1m with the blend retrained on Windows and 41.3m with a single LightGBM; the 2015 ranking of the policies is identical in all three. XGBoost 3.2.0 does not reproduce across systems because its row and column sampling differs, so `run_all.py` keeps the blend fixed by default (`--final auto` re-applies the validation rule).
 

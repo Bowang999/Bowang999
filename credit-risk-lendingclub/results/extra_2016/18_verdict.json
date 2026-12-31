@@ -1,0 +1,21 @@
+{
+ "verdict": "②更好",
+ "main": {
+  "case": "主口径（只含已有结果的贷款）",
+  "pd_minus_return_musd": 1.7124604811133257,
+  "lo95": 0.9175354116682213,
+  "hi95": 2.5185078943179704,
+  "decisions_different": 11274
+ },
+ "status_counts": {
+  "Fully Paid": 42629,
+  "Charged Off": 7431,
+  "Current": 299,
+  "Late (31-120 days)": 230,
+  "In Grace Period": 25,
+  "Late (16-30 days)": 23
+ },
+ "computed_at_utc": "2026-12-31T15:43:59",
+ "xgboost": "3.2.0",
+ "lightgbm": "4.7.0"
+}

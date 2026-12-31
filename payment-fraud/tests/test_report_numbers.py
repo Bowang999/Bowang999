@@ -74,6 +74,25 @@ def test_policy_seeds():
         need(f, [f"{g.saving_share.min():.1%}", f"{g.saving_share.max():.1%}"])
 
 
+def test_extra_checks_and_lock():
+    E = ROOT / "results" / "fraud_extra"
+    m, c, g = (pd.read_csv(E / f"{n}.csv") for n in ("14_summary", "14_comparison", "15_summary"))
+    R = "docs/研究报告.md"
+    need(R, [f"{r.ap_mean:.3f} ± {r.ap_sd:.3f} | {usd(r.cost_mean)} | {r.saving_min:.1%}–{r.saving_max:.1%} |" for r in m.itertuples()])
+    pm = lambda v, f: ("−" if v < 0 else "+") + f(abs(v))
+    k3 = lambda v: f"{v:.3f}"
+    for i in (0, 2, 4):
+        u, v = c.iloc[i], c.iloc[i + 1]
+        lo = lambda z: usd(z).replace("-", "−")
+        need(R, [f"| {pm(u.delta, k3)}（{pm(u.lo95, k3)} 至 {pm(u.hi95, k3)}） | {pm(v.delta, usd)}（{lo(v.lo95)} 至 {lo(v.hi95)}） | {u.verdict} |"])
+    need(R, [f"| {r.group} | {r.n:,} | {r.fraud:,} | {r.fraud_rate:.1%} | {r.ap_mean:.3f} | {r.caught_mean:.1%}（{r.caught_lo95:.1%} 至 {r.caught_hi95:.1%}） | {r.caught_amount_mean:.1%} | {r.false_block_mean:.1%} |" for r in g.itertuples() if r.group != "全部"])
+    import hashlib
+    import json                                             # 锁定之后，方案和代码都没有改过
+    L = json.loads((E / "LOCK.json").read_text(encoding="utf-8"))["sha256"]
+    for f in ["docs/补充检验方案.md", "configs/fraud_v2.json"] + [f"src/{x}.py" for x in ("fraud_extra", "s14_label_delay", "s15_new_fraudsters", "fraud_lib", "fraud_policy", "s08_fraud_decision")]:
+        assert hashlib.sha256((ROOT / f).read_bytes().replace(b"\r\n", b"\n")).hexdigest() == L[Path(f).name], f
+
+
 @pytest.mark.parametrize("name", ["README.md", "docs/研究报告.md", "docs/面试复习.md", "docs/项目介绍与简历要点.md"])
 def test_no_outdated_statements(name):
     if not (ROOT / name).exists():

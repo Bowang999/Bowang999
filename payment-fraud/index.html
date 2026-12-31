@@ -62,10 +62,26 @@ input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:
 <a href="#model"><b>一笔付款有多像欺诈？</b>比较了 LightGBM 和三种神经网络，LightGBM 更准。风险最高的 1% 交易里，84.8% 确实是欺诈。</a>
 <a href="#rule"><b>知道概率以后怎么处理？</b>放行、拦截、送审各算一次预期损失，选最小的。比只看概率少损失约 15%。</a>
 <a href="#replay"><b>真的一笔一笔来，还能算对吗？</b>按时间顺序模拟了 59 万笔。检验用的 11.8 万笔里，处理决定和一次性批量计算的完全一致。</a></div>
+<section class="flow" id="steps">
+<h2>六步，从原始数据到实时决定</h2>
+<p>点每一步，看为什么要做、怎么做、得到了什么。下面用同一笔真实付款走完全程。</p>
+<div class="fl" id="fl"></div>
+</section>
 </header>
 
 <style>
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:64px}.steps h2{grid-column:1/-1;font-size:20px;margin-bottom:-10px}.steps a{display:block;text-decoration:none;color:var(--body);font-size:15.5px;line-height:1.75;border-top:3px solid var(--deep);padding-top:12px}.steps b{display:block;font-size:17px;margin-bottom:4px}.steps a:hover b{text-decoration:underline;text-underline-offset:4px}@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:44px}}
+.flow{border:0;padding:64px 0 0}.flow h2{font-size:clamp(22px,2.4vw,27px)}
+.fl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 26px;margin-top:22px}
+.fl button{position:relative;grid-row:1;text-align:left;border:1px solid #b9c1c6;border-radius:4px;background:#fff;color:var(--body);padding:13px 13px 14px;min-height:112px;font-size:14px;line-height:1.55;display:flex;flex-direction:column;align-items:flex-start}
+.fl button b{display:block;font-size:16px;margin-bottom:4px}.fl button small{font-size:13px;text-wrap:balance;color:var(--mute)}
+.fl button:not(:last-of-type)::after{content:"";position:absolute;left:calc(100% + 5px);top:50%;width:10px;height:10px;border:solid #7f8a92;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.fl button:hover{border-color:var(--ink)}.fl button[aria-expanded=true]{background:var(--deep);border-color:var(--deep);color:#e2ecf0}.fl button[aria-expanded=true] b{color:#fff}.fl button[aria-expanded=true] small{color:#cbdde5}
+.fp{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 52px;border-top:3px solid var(--deep);margin-top:18px;padding-top:20px;min-height:270px}
+.fp dl{margin:0;display:grid;grid-template-columns:6em minmax(0,1fr);gap:12px 0;align-content:start}.fp dt{color:var(--mute);font-size:15px}.fp dd{margin:0;max-width:36em}
+.fp aside{background:var(--soft);padding:16px 20px 18px;align-self:start}.fp aside p{margin:0;font-size:15px;line-height:1.75}.fp aside .v{font-size:25px;line-height:1.4;font-weight:650;color:var(--ink);margin:6px 0 4px}
+.fp .go{grid-column:1/-1;margin-top:18px;display:flex;gap:22px;align-items:center;font-size:15px}.fp .go button{all:unset;cursor:pointer;color:var(--deep);text-decoration:underline;text-underline-offset:3px;padding:8px 0}.fp .go button:focus-visible{outline:3px solid #7fb0c6}
+@media(max-width:860px){.fl{display:block}.fl button.s{width:100%;min-height:0;margin-top:10px}.fl button.s::after{display:none}.fp{grid-template-columns:minmax(0,1fr);gap:18px 0;margin-top:0;border-top:0;padding:18px 0 14px;min-height:0}.fp dl{grid-template-columns:minmax(0,1fr);gap:2px 0}.fp dd{margin-bottom:12px}}
 .doc{display:grid;grid-template-columns:150px minmax(0,1fr);gap:56px;margin-top:84px}
 nav{position:sticky;top:0;align-self:start;padding-top:34px;font-size:14.5px;line-height:1.5}nav a{display:block;padding:7px 0;color:var(--mute);text-decoration:none}nav a:hover,nav a.on{color:var(--ink)}nav a.on{font-weight:650}
 section{padding:30px 0 62px;border-top:1px solid var(--ink)}
@@ -78,7 +94,7 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 @media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}.st thead{display:none}.st tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}.st td{display:block;border:0;padding:1px 0}.st td:first-child{font-weight:650}.r{font-size:14px}.r th,.r td{padding-right:10px}}
 </style>
 <div class="w doc">
-<nav id="nav" aria-label="页内目录"><a href="#why">为什么难</a><a href="#data">数据</a><a href="#model">估计概率</a><a href="#rule">决定怎么处理</a><a href="#replay">模拟实时</a><a href="#fail">没用上的方法</a><a href="#limit">不足</a><a href="#code">代码</a></nav>
+<nav id="nav" aria-label="页内目录"><a href="#steps">项目流程</a><a href="#why">为什么难</a><a href="#data">数据</a><a href="#model">估计概率</a><a href="#rule">决定怎么处理</a><a href="#replay">模拟实时</a><a href="#fail">没用上的方法</a><a href="#limit">不足</a><a href="#code">代码</a></nav>
 <main>
 
 <section id="why">
@@ -136,7 +152,7 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <p>可能有两个原因。一是历史太短，测试期只有 7.4% 的交易来自付过 20 笔以上的用户。二是数据里的 <code>C</code>、<code>D</code> 字段本来就是汇总好的次数和时间间隔，留给神经网络自己去学的东西不多。</p>
 <p>最后采用加入历史特征的 LightGBM。它认为风险最高的 1% 交易里，84.8% 确实是欺诈。</p>
 <h3>历史特征只帮得上老用户</h3>
-<p>总体上，加入历史让 AP 从 0.487 升到 0.496，提升不大。拆开看，差别就清楚了。</p>
+<p>“历史”就是这个人以前的付款记录。同样是 500 美元，平时每笔花 500 的人很正常，平时只花 20 的人就可疑。总体上，加入历史让 AP 从 0.487 升到 0.496，提升不大。拆开看，差别就清楚了。</p>
 <svg id="hist" role="img" aria-label="按历史长短比较 AP"></svg>
 <p class="cap">5 次训练的平均值。付过 5 笔以上的用户提升明显，没有历史的新用户 5 次都略微变差。没有列出认不出用户的交易，它们的 AP 从 0.728 降到 0.710。各组的欺诈率不同，AP 只能在同一组里比较。</p>
 </section>
@@ -151,6 +167,17 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <p>训练里有随机的部分，每次得到的模型都不完全一样。所以我一共训练了 5 次，每次都从头选一遍处理规则，5 次都是加上金额更省。</p>
 <svg id="sd" style="margin-top:18px" role="img" aria-label="五次训练下两种做法的损失"></svg>
 <p class="cap">每万笔损失，美元。页面其他地方用的是第 1 次，它恰好是省得最少的一次。5 次里加上金额的损失很稳定，只看概率的起伏大。</p>
+<h3>如果 30 天后才知道是不是欺诈</h3>
+<p>真实业务里，一笔付款是不是欺诈，常常几周后才有答案。所以我又做了一次检验：训练和选规则时，只用已经满 30 天的答案。</p>
+<table class="r"><thead><tr><th>5 次训练的平均</th><th>马上知道答案</th><th>晚 30 天知道</th></tr></thead><tbody>
+<tr><td>找欺诈的能力（AP）</td><td>0.496</td><td>0.472</td></tr><tr><td>只看概率，每万笔损失</td><td>29,249</td><td>32,407</td></tr><tr><td>加上金额，每万笔损失</td><td><strong>23,830</strong></td><td><strong>25,397</strong></td></tr></tbody></table>
+<p>答案来得晚，损失会高约 7%，说明页面上其他数字偏乐观。但加上金额仍然比只看概率省，5 次训练里少损失 20% 到 23%。</p>
+<p class="cap">单位是美元。我还用同样多、但没有延迟的数据另外训练，结果和原来看不出差别，所以变差主要是因为答案旧，不是因为数据变少。30 天是假设，真实情况可能更长。</p>
+<h3>以前没有欺诈记录的人，拦得住吗？</h3>
+<p>模型有可能只是记住了以前的欺诈者。我把用户按这笔付款之前有没有欺诈记录分开，看各拦住了多少。</p>
+<table class="r"><thead><tr><th>付款之前</th><th>欺诈率</th><th>拦住的（按笔数）</th><th>拦住的（按金额）</th></tr></thead><tbody>
+<tr><td>有欺诈记录</td><td>63.6%</td><td>45.0%</td><td>69.3%</td></tr><tr><td>没有欺诈记录</td><td>0.8%</td><td>51.0%</td><td>65.0%</td></tr><tr><td>认不出用户</td><td>13.3%</td><td>79.6%</td><td>83.3%</td></tr></tbody></table>
+<p>没有记录的用户，拦住的比例没有明显更低。不过他们里面欺诈很少，每拦住 1 笔欺诈，要误拦大约 7 笔正常付款。</p>
 <h3>省下来的钱从哪里来</h3>
 <table class="r"><thead><tr><th></th><th>只看概率</th><th>加上金额</th></tr></thead><tbody>
 <tr><td>正常付款被误拦</td><td>6.6%</td><td><strong>3.6%</strong></td></tr><tr><td>拦住的欺诈（按笔数）</td><td><strong>71.1%</strong></td><td>60.8%</td></tr><tr><td>拦住的欺诈（按金额）</td><td>68.4%</td><td><strong>69.9%</strong></td></tr></tbody></table>
@@ -188,11 +215,9 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 
 <section id="limit">
 <h2>还有哪些不足</h2>
-<p><strong>新用户没有照顾好。</strong>历史特征让他们的判断略微变差。可以改成没有历史的交易用另一个模型，这一步还没有做。</p>
+<p><strong>新用户没有照顾好。</strong>历史特征让他们的判断略微变差。我试过让他们改用不看历史的模型，在检验之前的数据上时好时坏，没有稳定的好处。</p>
 <p><strong>成本是假设的。</strong>省下的钱只能用来比较不同做法，不能当成真实收益。</p>
 <p><strong>测试数据不是第一次用。</strong>项目早期版本看过这六周的结果。这次的模型和策略都只用前面 80% 的数据选定。另外，“只看概率”的两条线一开始选得太粗，我是看到测试结果后才发现并改好的，改完它的损失变低了，页面上比较的是改好的版本。</p>
-<p><strong>对新的欺诈者可能没这么准。</strong>测试期 19% 的欺诈来自以前就有欺诈记录的用户，模型可能记住了他们的卡号和地区。</p>
-<p><strong>没有模拟答案来得晚。</strong>真实业务里，一笔交易是不是欺诈，常常几周后才知道。</p>
 <p><strong>同时处理多笔会乱序。</strong>模拟 8 路同时请求时，3,000 笔里有 897 笔到达顺序不对。真要上线，需要让同一个用户的交易排队。</p>
 </section>
 
@@ -256,6 +281,18 @@ $('map').onpointerdown=e=>{$('map').setPointerCapture(e.pointerId);drag(e)};$('m
 [0,1].forEach(i=>$('m'+i).onclick=()=>{mode=i;[0,1].forEach(j=>$('m'+j).setAttribute('aria-pressed',j==i));upd()});
 const PR=[['1,090 美元，3%',1090,.029409],['3,000 美元，5%',3000,.05],['60 美元，6%',60,.06],['25 美元，10%',25,.1]];
 $('pre').innerHTML=PR.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');$('pre').onclick=e=>{const p=PR[e.target.dataset.i];if(p){amt=p[1];prob=p[2];upd()}};
+// 项目流程：点一步，展开说明；小屏幕上说明跟在被点的那一步下面
+const FL=[
+['整理交易','59 万笔，按时间排好','付款信息和设备信息分在两张表里，要先拼到一起。','用交易编号连接两张表，再按时间从早到晚排好。','590,540 笔知道是不是欺诈的交易，其中 3.5% 是欺诈。','1,090 美元','一张 Visa 信用卡，数据里第 141 天的付款。','data'],
+['按时间切分','用以前的，检验以后的','如果把时间打乱，模型会提前看到未来，成绩会好得不真实。','前 60% 训练模型，中间 20% 选设置和处理规则，最后 20% 只用来检验。','最后六周的 118,108 笔，用来检验。','属于最后六周','它是不是欺诈，做完决定以前不给模型看。','data'],
+['统计历史','看这个人平时怎么付款','欺诈往往和平时的习惯不一样，但数据里没有用户编号。','用卡、地区和推算的开卡日认出同一个人，再统计他之前付过几笔、多少钱。','每笔交易 35 个历史特征，只用这笔之前的记录。','第一次出现','能认出是谁，但他之前没有付款记录，只能看这一笔本身。','data'],
+['估计概率','比较五种模型','要知道每一笔有多像欺诈。','比较 LightGBM 和三种神经网络，都调过参数，各训练 5 次。选最准的一种，再把分数调准成概率。','LightGBM 最好。风险最高的 1% 交易里，84.8% 确实是欺诈。','2.9% 像欺诈','所有交易平均约 3.4%，只看概率会直接放行。','model'],
+['决定处理','放行、送审还是拦截','同样的概率，1,000 美元和 10 美元的付款不该一样处理。','三种处理各算一次预期损失，选最小的。人工审核每天只有 50 个名额，留给省得最多的付款。','每万笔损失从 27,916 美元降到 23,687 美元。','送人工审核','预期损失：放行 32.50，拦截 41.44，送审只要 7.49 美元。','rule'],
+['模拟实时','一笔一笔重算核对','真正使用时只能来一笔算一笔，算法稍有不同，决定就会变。','按时间顺序把 59 万笔从头放一遍，和批量计算的结果逐笔比对。','检验用的 118,108 笔，处理决定全部一致。','决定一致','事后看，这是一笔正常付款。这类付款大多正常，送审是为了防住其中少数大额欺诈。','replay']];
+{const box=$('fl'),pn=document.createElement('div');pn.className='fp';pn.id='fp';pn.setAttribute('aria-live','polite');
+ box.innerHTML=FL.map((d,i)=>`<button class="s" data-i="${i}" aria-controls="fp"><b>${i+1} ${d[0]}</b><small>${d[1]}</small></button>`).join('');const B=[...box.children];
+ const show=(i,mv)=>{const d=FL[i];B.forEach((b,j)=>b.setAttribute('aria-expanded',j==i));pn.innerHTML=`<dl><dt>为什么做</dt><dd>${d[2]}</dd><dt>怎么做</dt><dd>${d[3]}</dd><dt>得到什么</dt><dd><strong>${d[4]}</strong></dd></dl><aside><p>这笔付款</p><p class="v">${d[5]}</p><p>${d[6]}</p></aside><div class="go"><a href="#${d[7]}">看详细内容</a>${i<5?`<button type="button" data-n="${i+1}">下一步：${FL[i+1][0]}</button>`:''}</div>`;B[i].after(pn);if(mv&&innerWidth<=860)B[i].scrollIntoView({block:'start'})};
+ box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n){show(+b.dataset.n,1);B[+b.dataset.n].focus({preventScroll:true})}else show(+b.dataset.i)};show(0)}
 V.push(map);
 
 // 横条图
@@ -273,12 +310,12 @@ V.push(()=>{const s=$('split'),W=s.clientWidth,S=[[0,101,'训练模型','354,324
  const H=n?168:134;s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.marginTop='14px';s.innerHTML=h});
 
 V.push(()=>{const s=$('sd'),W=s.clientWidth,D=[[27915.95,23686.65],[29749,23816],[28418,23596],[28474,23832],[31687,24219]],L=62,R=W<520?14:92,x=v=>L+(v-22000)/11000*(W-L-R),rh=38;let h=`<circle cx="${L+7}" cy="8" r="6" fill="${DEEP}"/><circle cx="${L+107}" cy="8" r="6" fill="${GR}"/>`+T(L+20,13,'加上金额',{z:13.5})+T(L+120,13,'只看概率',{z:13.5});D.forEach(([a,b],i)=>{const y=44+i*rh;h+=T(0,y+5,'第 '+(i+1)+' 次')+`<line x1="${x(b)}" x2="${x(a)}" y1="${y}" y2="${y}" stroke="${GR}" stroke-width="3"/><circle cx="${x(a)}" cy="${y}" r="7" fill="${GR}"/><circle cx="${x(b)}" cy="${y}" r="7" fill="${DEEP}"/>`+T((x(a)+x(b))/2,y-8,'少 '+((1-b/a)*100).toFixed(1)+'%',{a:'middle',z:13});});const y=44+5*rh;for(const v of [24000,28000,32000])h+=T(x(v),y+4,nf(v),{a:'middle',z:13,c:MU});s.setAttribute('height',y+12);s.setAttribute('viewBox',`0 0 ${W} ${y+12}`);s.innerHTML=h});
-V.push(()=>{const s=$('seeds'),W=s.clientWidth,D=[['LightGBM，加历史',[.4982,.4970,.4907,.4971,.4958],1],['LightGBM，不加历史',[.4804,.4866,.4911,.4872,.4915],1],['神经网络，不看顺序',[.4285,.4359,.4344,.4343,.4324]],['Transformer',[.4362,.4314,.4359,.4344,.4041]],['GRU',[.4240,.4311,.4229,.4232,.4372]]],n=W<520,L=n?0:158,R=54,rh=n?58:46,x=v=>L+8+(v-.40)/.10*(W-L-R-8);let h='';
+V.push(()=>{const s=$('seeds'),W=s.clientWidth,D=[['LightGBM，看以前的记录',[.4982,.4970,.4907,.4971,.4958],1],['LightGBM，只看这一笔',[.4804,.4866,.4911,.4872,.4915],1],['神经网络，不看顺序',[.4285,.4359,.4344,.4343,.4324]],['Transformer',[.4362,.4314,.4359,.4344,.4041]],['GRU',[.4240,.4311,.4229,.4232,.4372]]],n=W<520,L=n?0:182,R=54,rh=n?58:46,x=v=>L+8+(v-.40)/.10*(W-L-R-8);let h='';
  for(const v of[.40,.42,.44,.46,.48,.50])h+=`<line x1="${x(v)}" x2="${x(v)}" y1="0" y2="${D.length*rh}" stroke="#e6e9eb"/>`+(n&&(v*100)%4?'':T(n&&v<.41?0:x(v),D.length*rh+18,v.toFixed(2),{a:n&&v<.41?'start':'middle',z:13,c:MU}));
  D.forEach(([t,v,b],i)=>{const y=i*rh+(n?40:24),m=v.reduce((a,c)=>a+c)/5;h+=T(0,n?y-20:y+5,t,{c:INK,b:!i})+v.map(q=>`<circle cx="${x(q)}" cy="${y}" r="6" fill="${b?DEEP:GR}" fill-opacity=".72" stroke="#fff"/>`).join('')+`<line x1="${x(m)}" x2="${x(m)}" y1="${y-13}" y2="${y+13}" stroke="${INK}" stroke-width="2.5"/>`+T(W,y+5,m.toFixed(3),{a:'end',c:INK,b:!i})});
  const H=D.length*rh+24;s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.marginTop='12px';s.innerHTML=h});
 
-V.push(()=>{const s=$('hist'),W=s.clientWidth,D=[['没有历史',.442,.428],['付过 1 到 4 笔',.218,.228],['付过 5 笔以上',.258,.356],['其中 20 笔以上',.552,.639]],L=118,R=30,x=v=>L+v/.8*(W-L-R),rh=44;let h=`<circle cx="${L+7}" cy="8" r="6" fill="${GR}"/><circle cx="${L+97}" cy="8" r="6" fill="${DEEP}"/>`+T(L+20,13,'不加历史',{z:13.5})+T(L+110,13,'加历史',{z:13.5});
+V.push(()=>{const s=$('hist'),W=s.clientWidth,D=[['没有历史',.442,.428],['付过 1 到 4 笔',.218,.228],['付过 5 笔以上',.258,.356],['其中 20 笔以上',.552,.639]],L=118,R=30,x=v=>L+v/.8*(W-L-R),rh=44;let h=`<circle cx="${L+7}" cy="8" r="6" fill="${GR}"/><circle cx="${L+111}" cy="8" r="6" fill="${DEEP}"/>`+T(L+20,13,'只看这一笔',{z:13.5})+T(L+124,13,'看以前的记录',{z:13.5});
  D.forEach(([t,a,b],i)=>{const y=38+i*rh,near=Math.abs(b-a)<.03;h+=T(0,y+5,t,{c:INK})+`<line x1="${x(0)}" x2="${x(.8)}" y1="${y}" y2="${y}" stroke="#eceeef"/><line x1="${x(a)}" x2="${x(b)}" y1="${y}" y2="${y}" stroke="${DEEP}" stroke-width="4"/><circle cx="${x(a)}" cy="${y}" r="7" fill="${GR}"/><circle cx="${x(b)}" cy="${y}" r="7" fill="${DEEP}"/>`+(near?T(x(Math.max(a,b))+14,y+5,`${a.toFixed(3)} → ${b.toFixed(3)}`,{z:13.5}):T(x(a)-13,y+5,a.toFixed(3),{a:'end',z:13.5})+T(x(b)+13,y+5,b.toFixed(3),{z:13.5,b:1,c:INK}))});
  const H=38+D.length*rh-14;s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.style.marginTop='16px';s.innerHTML=h});
 

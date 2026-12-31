@@ -1,0 +1,8 @@
+﻿check,rows,max_abs_diff,passed
+重建 lgbm_fe_slow 与旧预测逐位相同,545779,0.0,True
+重建 xgb_fe_depth4 与旧预测逐位相同,545779,0.0,True
+校准后概率 p_blind,545779,0.0,True
+校准后概率 p_aware,545779,0.0,True
+收益参数,5,2.220446049250313e-16,True
+2015 年回放 ② 按 PD 从低到高,221658,0.0,True
+2015 年回放 ③′ 单位资金预期净收益,211108,0.0,True

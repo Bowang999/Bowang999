@@ -37,6 +37,17 @@ input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:
 @media(max-width:860px){.tool,.intro{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
 
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:64px}.steps h2{grid-column:1/-1;font-size:20px;margin-bottom:-10px}.steps a{display:block;text-decoration:none;color:var(--body);font-size:15.5px;line-height:1.75;border-top:3px solid var(--deep);padding-top:12px}.steps b{display:block;font-size:17px;margin-bottom:4px}.steps a:hover b{text-decoration:underline;text-underline-offset:4px}@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:44px}}
+.flow{border:0;padding:64px 0 0}.flow h2{font-size:clamp(22px,2.4vw,27px)}
+.fl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 26px;margin-top:22px}
+.fl button{position:relative;grid-row:1;text-align:left;border:1px solid #b9c1c6;border-radius:4px;background:#fff;color:var(--body);padding:13px 13px 14px;min-height:112px;font-size:14px;line-height:1.55;display:flex;flex-direction:column;align-items:flex-start}
+.fl button b{display:block;font-size:16px;margin-bottom:4px}.fl button small{font-size:13px;text-wrap:balance;color:var(--mute)}
+.fl button:not(:last-of-type)::after{content:"";position:absolute;left:calc(100% + 5px);top:50%;width:10px;height:10px;border:solid #7f8a92;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.fl button:hover{border-color:var(--ink)}.fl button[aria-expanded=true]{background:var(--deep);border-color:var(--deep);color:#e2ecf0}.fl button[aria-expanded=true] b{color:#fff}.fl button[aria-expanded=true] small{color:#cbdde5}
+.fp{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 52px;border-top:3px solid var(--deep);margin-top:18px;padding-top:20px;min-height:270px}
+.fp dl{margin:0;display:grid;grid-template-columns:6em minmax(0,1fr);gap:12px 0;align-content:start}.fp dt{color:var(--mute);font-size:15px}.fp dd{margin:0;max-width:36em}
+.fp aside{background:var(--soft);padding:16px 20px 18px;align-self:start}.fp aside p{margin:0;font-size:15px;line-height:1.75}.fp aside .v{font-size:25px;line-height:1.4;font-weight:650;color:var(--ink);margin:6px 0 4px}
+.fp .go{grid-column:1/-1;margin-top:18px;display:flex;gap:22px;align-items:center;font-size:15px}.fp .go button{all:unset;cursor:pointer;color:var(--deep);text-decoration:underline;text-underline-offset:3px;padding:8px 0}.fp .go button:focus-visible{outline:3px solid #7fb0c6}
+@media(max-width:860px){.fl{display:block}.fl button.s{width:100%;min-height:0;margin-top:10px}.fl button.s::after{display:none}.fp{grid-template-columns:minmax(0,1fr);gap:18px 0;margin-top:0;border-top:0;padding:18px 0 14px;min-height:0}.fp dl{grid-template-columns:minmax(0,1fr);gap:2px 0}.fp dd{margin-bottom:12px}}
 .doc{display:grid;grid-template-columns:150px minmax(0,1fr);gap:56px;margin-top:84px}
 nav{position:sticky;top:0;align-self:start;padding-top:34px;font-size:14.5px;line-height:1.5}nav a{display:block;padding:7px 0;color:var(--mute);text-decoration:none}nav a:hover,nav a.on{color:var(--ink)}nav a.on{font-weight:650}
 section{padding:30px 0 62px;border-top:1px solid var(--ink)}
@@ -52,7 +63,7 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <header class="w head">
 <h1>消费信贷风险建模与放款决策</h1>
 <div class="intro"><p>借钱给谁、借出去多少，决定了一家贷款平台赚不赚钱。我用 Lending Club 公开的贷款记录预测谁会违约，再拿 2015 年的 28 万笔贷款检验：钱有限的时候，先借给谁最后赚得最多。</p>
-<p>假设手里的钱只够满足 80% 的贷款申请。先借给模型认为最安全的人，净赚 4,159 万美元。随机借同样多的钱，约赚 1,091 万。先借给预期最赚钱的人，听起来更聪明，却只赚了 3,796 万。</p></div>
+<p>假设手里的钱只够满足 80% 的贷款申请。先借给模型认为最安全的人，净赚 4,159 万美元。随机借同样多的钱，约赚 1,091 万。先借给预期最赚钱的人，听起来更聪明，却只赚了 3,796 万。换成 2016 年初没用过的贷款再比一次，结论一样。</p></div>
 <div class="tool">
 <div>
 <p class="t" id="ht" style="margin:0"></p>
@@ -70,16 +81,34 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <a href="#model"><b>谁更可能还不上钱？</b>用申请时的信息预测违约，只比平台自己的等级准一点，但足够把钱借得更好。</a>
 <a href="#rule"><b>钱有限，先借给谁？</b>先借给最安全的人赚得最多，比先借给预期最赚钱的人多 364 万美元。</a>
 <a href="#watch"><b>放款之后，怎么发现风险变了？</b>常用的检查显示一切正常，实际坏账却在上升，要把两者放在一起看。</a></div>
+<section class="flow" id="flow">
+<h2>六步，从原始数据到放款决定</h2>
+<p>点每一步，看为什么要做、怎么做、得到了什么。下面用同一笔真实贷款走完全程。</p>
+<div class="fl" id="fl"></div>
+</section>
 </header>
 <div class="w doc">
-<nav id="nav" aria-label="页内目录"><a href="#why">为什么难</a><a href="#data">数据</a><a href="#model">预测违约</a><a href="#rule">决定借给谁</a><a href="#watch">放款之后</a><a href="#fail">没用上的方法</a><a href="#limit">不足</a><a href="#code">代码</a></nav>
+<nav id="nav" aria-label="页内目录"><a href="#flow">项目流程</a><a href="#why">为什么难</a><a href="#data">数据</a><a href="#model">预测违约</a><a href="#rule">决定借给谁</a><a href="#watch">放款之后</a><a href="#fail">没用上的方法</a><a href="#limit">不足</a><a href="#code">代码</a></nav>
 <main>
 
 <section id="why">
 <h2>一笔贷款赚不赚钱，不只看会不会违约</h2>
 <p>风险高的人利率也高，全部拒绝会少赚利息。风险低的人利率低，扣掉资金成本以后可能还亏钱。所以除了违约概率，还要把利息和成本一起算进去。</p>
 <p>按这个道理，似乎应该先借给预期最赚钱的人。<a href="#rule">实际检验</a>的结果正好相反。</p>
-<p>下面可以给一笔贷款算账。默认是 2015 年 6 月的一笔真实贷款，后来正常还清，实际净赚 433 美元。</p>
+<p>还是流程里的那笔贷款，拖动滑块，看金额、利率和违约概率怎么影响它赚不赚钱。</p>
+<style>
+.flow{border:0;padding:64px 0 0}.flow h2{font-size:clamp(22px,2.4vw,27px)}
+.fl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 26px;margin-top:22px}
+.fl button{position:relative;grid-row:1;text-align:left;border:1px solid #b9c1c6;border-radius:4px;background:#fff;color:var(--body);padding:13px 13px 14px;min-height:112px;font-size:14px;line-height:1.55;display:flex;flex-direction:column;align-items:flex-start}
+.fl button b{display:block;font-size:16px;margin-bottom:4px}.fl button small{font-size:13px;text-wrap:balance;color:var(--mute)}
+.fl button:not(:last-of-type)::after{content:"";position:absolute;left:calc(100% + 5px);top:50%;width:10px;height:10px;border:solid #7f8a92;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.fl button:hover{border-color:var(--ink)}.fl button[aria-expanded=true]{background:var(--deep);border-color:var(--deep);color:#e4efec}.fl button[aria-expanded=true] b{color:#fff}.fl button[aria-expanded=true] small{color:#cfe2dc}
+.fp{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 52px;border-top:3px solid var(--deep);margin-top:18px;padding-top:20px;min-height:270px}
+.fp dl{margin:0;display:grid;grid-template-columns:6em minmax(0,1fr);gap:12px 0;align-content:start}.fp dt{color:var(--mute);font-size:15px}.fp dd{margin:0;max-width:36em}
+.fp aside{background:var(--soft);padding:16px 20px 18px;align-self:start}.fp aside p{margin:0;font-size:15px;line-height:1.75}.fp aside .v{font-size:25px;line-height:1.4;font-weight:650;color:var(--ink);margin:6px 0 4px}
+.fp .go{grid-column:1/-1;margin-top:18px;display:flex;gap:22px;align-items:center;font-size:15px}.fp .go button{all:unset;cursor:pointer;color:var(--deep);text-decoration:underline;text-underline-offset:3px;padding:8px 0}.fp .go button:focus-visible{outline:3px solid #7fb0c6}
+@media(max-width:860px){.fl{display:block}.fl button.s{width:100%;min-height:0;margin-top:10px}.fl button.s::after{display:none}.fp{grid-template-columns:minmax(0,1fr);gap:18px 0;margin-top:0;border-top:0;padding:18px 0 14px;min-height:0}.fp dl{grid-template-columns:minmax(0,1fr);gap:2px 0}.fp dd{margin-bottom:12px}}
+</style>
 <style>.calc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px 32px;margin-top:20px}@media(max-width:640px){.calc{grid-template-columns:minmax(0,1fr)}}</style>
 <div class="calc ctl">
 <label for="ca">贷款金额<output id="oa"></output><input id="ca" type="range" min="1000" max="35000" step="500" value="10000"></label>
@@ -116,7 +145,7 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <div class="two"><div><p class="t">平台等级越低，坏账越多</p><svg id="grade" role="img" aria-label="各等级坏账率"></svg><p class="cap">2013 至 2018 年放款、已有结果的贷款。A 到 C 级占全部的 85%。</p></div>
 <div><p class="t">大多数人借钱是为了还别的债</p><svg id="purp" role="img" aria-label="借款用途"></svg><p class="cap">平台只批 660 分以上的申请，所以数据里没有信用很差的人。</p></div></div>
 <h3>为什么只用到 2015 年</h3>
-<p>一笔 36 个月的贷款，要等三年才知道结果，而数据到 2019 年 3 月为止。2016 年以后的贷款里，已经有结果的多半是提前还清或者很早就违约的，拿它们来算坏账率会失真。</p>
+<p>一笔 36 个月的贷款，要等三年才知道结果，而数据到 2019 年 3 月为止。2016 年 3 月以后的贷款里，已经有结果的多半是提前还清或者很早就违约的，拿它们来算坏账率会失真。2016 年 1 月和 2 月的贷款有 98.9% 已经知道结果，我把它们留到最后<a href="#again">再考一次</a>。</p>
 <h3>用过去的贷款，检验以后的贷款</h3>
 <svg id="split" role="img" aria-label="数据按放款时间切分"></svg>
 </section>
@@ -145,6 +174,13 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <table class="r"><thead><tr><th>用哪个模型</th><th>最安全的先借</th><th>最赚钱的先借</th><th>相差</th></tr></thead><tbody>
 <tr><td>原来的合并模型（主结果）</td><td><strong>4,159</strong></td><td>3,796</td><td>364</td></tr><tr><td>换到 Windows 重新训练</td><td><strong>4,108</strong></td><td>3,785</td><td>323</td></tr><tr><td>只用一个 LightGBM</td><td><strong>4,130</strong></td><td>3,752</td><td>377</td></tr></tbody></table>
 <p class="cap">2015 年净收益，万美元，因为四舍五入，相差一栏可能差 1。数字会变一点，哪种办法更好没有变。4,159 万是三个里最高的，保留它是因为它最早算出来。数字变化主要来自 XGBoost：它随机抽样的结果在两个系统上不一样。</p>
+<h3 id="again">换一批没用过的贷款，再考一次</h3>
+<p>2015 年的比较有两个弱点。这批贷款我在项目早期就看过；“先借给最安全的人”这个选项，也是看过 2015 年的结果才补进去的。在更早的贷款上，两种办法几乎打平。</p>
+<p>所以我找了 2016 年 1 月和 2 月的 50,060 笔贷款，它们没有用来训练，也没有用来比较过放款办法。模型、成本和判断标准全部事先锁定，只算一次。</p>
+<table class="r"><thead><tr><th>净赚，万美元</th><th>2015 年</th><th>2016 年 1、2 月</th></tr></thead><tbody>
+<tr><td>随机借</td><td>1,091</td><td>−235</td></tr><tr><td>先借给最赚钱的人</td><td>3,796</td><td>307</td></tr><tr><td>先借给最安全的人</td><td><strong>4,159</strong></td><td><strong>479</strong></td></tr><tr><td>后两种相差</td><td>364</td><td>171</td></tr></tbody></table>
+<p>结论没有变。考虑到偶然因素，先借给最安全的人大约多赚 92 万到 252 万美元（95% 置信区间）。</p>
+<p class="cap">另有 577 笔还没有结果，全部当作还清或者全部当作不再还钱，结论都一样。这次只有两个月的贷款，而且这批人的早期坏账率我在做风险监控时看过，所以还不算完全没见过。</p>
 <h3>为什么算得更细，反而赚得更少</h3>
 <p>预期收益排在前面的，是利率高、模型又觉得风险不大的人。这些人里，很多是模型看走了眼的。</p>
 <p class="t">各等级贷款，模型以为能赚多少、实际赚了多少（万美元）</p>
@@ -166,6 +202,7 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <p class="t">放款后 12 个月内就违约的比例</p>
 <svg id="mon" role="img" aria-label="早期坏账率"></svg>
 <p>实际的线却越走越高。2016 年第三季度，按分数推算应该是 4.7%，实际是 6.7%。借款人的样子没怎么变，同样分数的人却更容易还不上了。PSI 只看人群，发现不了这件事，得把实际坏账和预期坏账放在一起比。</p>
+<p>这对赚钱的影响很大。在 2016 年 1、2 月的贷款上，模型预计坏账率 13.3%，实际是 14.8%。先借给最安全的人，原本预计能赚 1,503 万美元，最后只赚了 479 万。</p>
 </section>
 
 <section id="fail">
@@ -178,8 +215,6 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 
 <section id="limit">
 <h2>还有哪些不足</h2>
-<p><strong>主要策略不是完全事先选定的。</strong>用 2014 年第四季度的贷款比较时，两种办法几乎打平，1,248 万对 1,246 万美元，差距是 2015 年才拉开的。而且我的代码一开始漏掉了“先借给最安全的人”这个选项，看过 2015 年的结果才补进比较。</p>
-<p><strong>2015 年的数据不是第一次用。</strong>项目早期已经看过，不能算完全没见过的测试。</p>
 <p><strong>只有获批的贷款。</strong>被拒绝的人后来会怎样，数据里没有，所以回答不了哪些被拒的人其实该批。</p>
 <p><strong>成本是假设的。</strong>页面上的净收益用来比较不同办法，不是真实利润。</p>
 <p><strong>来自美国。</strong>不能直接搬到国内。</p>
@@ -254,6 +289,18 @@ V.push(()=>{const W=$('plan').clientWidth,D=[['A 级',388,607],['B 级',2412,136
 V.push(()=>{const W=$('mon').clientWidth,H=270,L=34,R=8,n=MON.length,x=i=>L+i/(n-1)*(W-L-R),y=v=>16+(7-v)/4*(H-52);let h='';for(const v of[3,4,5,6,7])h+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e6e9eb"/>`+T(0,y(v)+5,v+'%',{z:13,c:MU});
  const P=j=>MON.map((m,i)=>x(i)+','+y(m[j])).join(' ');h+=`<polyline points="${P(2)}" fill="none" stroke="#8b979f" stroke-width="2.5"/><polyline points="${P(1)}" fill="none" stroke="${DEEP}" stroke-width="3"/>`;
  MON.forEach((m,i)=>{if(m[0].endsWith('Q1'))h+=T(x(i),H-6,'20'+m[0].slice(0,2),{a:i?'middle':'start',z:13,c:MU})});const p=MON.findIndex(m=>m[0]=='16Q3');h+=`<circle cx="${x(p)}" cy="${y(MON[p][1])}" r="6" fill="${DEEP}"/>`+T(x(p)-12,y(MON[p][1])+3,'实际 '+MON[p][1].toFixed(1)+'%',{a:'end',b:1,c:DEEP})+T(x(p)-14,y(MON[p][2])+28,'按分数推算 '+MON[p][2].toFixed(1)+'%',{a:'end',c:MU,b:1});put('mon',W,H,h)});
+// 项目流程：点一步，展开说明；小屏幕上说明跟在被点的那一步下面
+const FL=[
+['整理贷款','146 万笔选出 54.6 万','不同期限、还没到期的贷款混在一起，没法公平比较。','只留个人申请、36 个月的贷款。预测和比较只用 2013 到 2015 年放的，它们到 2018 年底都已到期。','545,779 笔条件一致、知道结果的贷款。','10,000 美元','2015 年 6 月放款，36 个月，年利率 12.29%，平台评为 C 级。','data'],
+['防止偷看答案','删掉 39 个字段，按时间切分','有些信息放款以后才知道，用它们预测，成绩会好得不真实。','删掉所有放款后才产生的字段。再按时间切开：早的贷款用来训练和选办法，2015 年的只用来检验。','60 个数值、3 个类别信息，都是申请时就能拿到的。','只看申请时的信息','它后来有没有还清，在最后检验以前不给模型看。','data'],
+['预测违约','比较模型，调准概率','要知道每个人有多大可能还不上。','比较评分卡、LightGBM 和 XGBoost，最后把一个 LightGBM 和一个 XGBoost 合并。再用另一段时间的贷款，把模型分数调准成概率。','每笔贷款的违约概率，AUC 0.695，平台自己的等级是 0.679。','8.7% 可能违约','2015 年放的贷款平均约 14.9% 违约，它比平均安全。','model'],
+['算赚不赚钱','利息减去损失和成本','违约概率低的人利率也低，不一定赚钱。','从预期利息里，减去预期的违约损失、资金成本、服务费和固定成本。','每笔贷款的预期净收益。','预期净赚 558 美元','利息 1,495，减去违约损失 304、资金和服务 603、固定成本 30。','why'],
+['决定先借给谁','用 2015 年的贷款比较两种办法','钱不够借给所有人，要排出先后。','每个月的钱只够满足 80% 的申请。比较“先借给最安全的人”和“先借给最赚钱的人”，用真实还款算账。','先借给最安全的人，2015 年净赚 4,159 万美元，比另一种办法多 364 万。换一批 2016 年的新贷款，仍然多赚 171 万。','两种办法都会借','后来它正常还清，实际净赚 433 美元。','rule'],
+['监控风险','比较实际和预期坏账','模型用久了可能不准，要及早发现。','每个季度检查两件事：借款人有没有变化，实际坏账有没有超过模型的预期。','借款人看起来没变，实际坏账却从 2014 年第二季度起一直高于预期。','属于 2015 年第二季度','这个季度放出的贷款，一年内违约 5.3%，模型预期是 4.7%。','watch']];
+{const box=$('fl'),pn=document.createElement('div');pn.className='fp';pn.id='fp';pn.setAttribute('aria-live','polite');
+ box.innerHTML=FL.map((d,i)=>`<button class="s" data-i="${i}" aria-controls="fp"><b>${i+1} ${d[0]}</b><small>${d[1]}</small></button>`).join('');const B=[...box.children];
+ const show=(i,mv)=>{const d=FL[i];B.forEach((b,j)=>b.setAttribute('aria-expanded',j==i));pn.innerHTML=`<dl><dt>为什么做</dt><dd>${d[2]}</dd><dt>怎么做</dt><dd>${d[3]}</dd><dt>得到什么</dt><dd><strong>${d[4]}</strong></dd></dl><aside><p>这笔贷款</p><p class="v">${d[5]}</p><p>${d[6]}</p></aside><div class="go"><a href="#${d[7]}">看详细内容</a>${i<5?`<button type="button" data-n="${i+1}">下一步：${FL[i+1][0]}</button>`:''}</div>`;B[i].after(pn);if(mv&&innerWidth<=860)B[i].scrollIntoView({block:'start'})};
+ box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n){show(+b.dataset.n,1);B[+b.dataset.n].focus({preventScroll:true})}else show(+b.dataset.i)};show(0)}
 const all=()=>V.forEach(f=>f());all();let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=lw){lw=innerWidth;all()}});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+e.target.id))}),{rootMargin:'-15% 0px -75% 0px'});document.querySelectorAll('section').forEach(s=>io.observe(s));
 

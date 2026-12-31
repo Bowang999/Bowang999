@@ -33,3 +33,12 @@ def test_booster_roundtrip_in_chinese_path(tmp_path):
     import lightgbm as lgb,decision_lib as L
     r=np.random.default_rng(0);x=r.normal(size=(500,4));y=(x[:,0]+r.normal(size=500)>0).astype(int);m=lgb.train(dict(objective='binary',verbose=-1,num_threads=1),lgb.Dataset(x,y),10)
     f=tmp_path/'模型.txt';L.save_booster(m,f);assert np.array_equal(L.load_booster(f).predict(x),m.predict(x))
+def test_new_batch_table_and_lock():
+    E=ROOT/'results'/'extra_2016';c=pd.read_csv(E/'18_comparison.csv').set_index('case');s=pd.read_csv(E/'18_strategies.csv');K=['主口径（只含已有结果的贷款）','全部最好','全部最坏'];f=lambda v:mi(f'{v:.2f}')
+    n=lambda k,x:float(s[(s.case==k)&s.strategy.str.startswith(x)].net_econ_musd.iloc[0])
+    need(REP,['| ① 全部放款 | '+' | '.join(f(n(k,'①')) for k in K)+' |','| ③′ 按单位资金预期净收益 | '+' | '.join(f(n(k,'③′')) for k in K)+' |',f'| **② 按 PD 从低到高** | **{f(n(K[0],"② "))}** | {f(n(K[1],"② "))} | {f(n(K[2],"② "))} |',
+               f'| **② 减 ③′** | **+{c.pd_minus_return_musd[K[0]]:.2f}** | +{c.pd_minus_return_musd[K[1]]:.2f} | +{c.pd_minus_return_musd[K[2]]:.2f} |','| 按贷款抽样的 95% 区间 | '+' | '.join(f'{c.lo95[k]:.2f} 至 {c.hi95[k]:.2f}' for k in K)+' |'])
+    assert pd.read_csv(E/'18_gates.csv').passed.all()
+    import hashlib,json                                      # 锁定之后，方案和代码都没有改过
+    L=json.loads((E/'LOCK.json').read_text(encoding='utf-8'))['sha256']
+    for p in ('docs/补充检验方案.md','src/18_new_batch_2016.py','src/decision_lib.py'):assert hashlib.sha256((ROOT/p).read_bytes().replace(b'\r\n',b'\n')).hexdigest()==L[Path(p).name],p

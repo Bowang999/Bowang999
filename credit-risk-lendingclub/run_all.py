@@ -19,6 +19,7 @@ STEPS=[('01','read the raw files, save compact parquet parts','01_prepare.py'),(
        ('09','决策层：旧结果对账、字段审计、标签成熟时间线','09_reconcile.py'),('10','决策层：干净版模型与概率校准','10_calibration.py'),('11','决策层：严格按时点的稳健性检验','11_point_in_time.py'),
        ('12','决策层：预期收益与四类放款策略的历史回放','12_decision.py'),('13','决策层：前沿、约束、敏感性、逐笔审批','13_frontier.py'),('14','决策层：定价与额度情景模拟','14_pricing_simulation.py'),
        ('15','决策层：同账龄监控','15_monitoring_v2.py'),('16','决策层：图与手算样例','16_report_figures.py')]
+EXTRA=[('18','补充检验：2016 年 1–2 月新批次（只在 --only 18 时运行；先锁定，只算一次）','18_new_batch_2016.py')]
 ap=argparse.ArgumentParser();ap.add_argument('--list',action='store_true');ap.add_argument('--from',dest='start');ap.add_argument('--only');ap.add_argument('--group',choices=['baseline','decision']);ap.add_argument('--smoke',action='store_true')
 ap.add_argument('--data',help='原始 csv 所在文件夹');ap.add_argument('--work',help='中间文件夹');ap.add_argument('--out',help='结果文件夹');ap.add_argument('--final',choices=['blend','auto'],default='blend');a=ap.parse_args()
 for _k,_v in (('CREDIT_DATA_DIR',a.data),('CREDIT_WORK_DIR',a.work),('CREDIT_RESULTS_DIR',a.out)):
@@ -29,6 +30,7 @@ ids=[s[0] for s in STEPS]
 if a.list:
     for i,d,f in STEPS:print(i,f'src/{f:26s}',d)
     sys.exit(0)
+if a.only=='18':STEPS=EXTRA
 todo=[a.only] if a.only else ids[ids.index(a.start):] if a.start else ids
 if a.group=='baseline':todo=[i for i in todo if i<='08']
 if a.group=='decision' or a.smoke:todo=[i for i in todo if i>='09']

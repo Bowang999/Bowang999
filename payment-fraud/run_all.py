@@ -7,6 +7,7 @@
   python run_all.py --fraud                  # 只跑第 6-13 步
   python run_all.py --data 数据文件夹 --out 新结果文件夹     # 指定位置；不想覆盖 results/ 时用 --out
 
+第 14、15 步是补充检验，默认不跑，要用 --only 14 15，做法见 README。
 第 12 步有显卡会快很多，没有也能跑。已有的模型缓存会直接使用；想从头训练，把 cache 文件夹改名。
 """
 import argparse
@@ -35,6 +36,9 @@ if a.only is None:
 if a.smoke and min(a.only) < 6:
     sys.exit("--smoke 只用于第 6-13 步，请配合 --fraud 使用")
 
+if a.smoke and max(a.only) > 13:
+    sys.exit("第 14、15 步没有小样本模式")
+
 sys.path.insert(0, str(SRC))
 from config import RESULTS, find_csv  # noqa: E402
 
@@ -55,6 +59,8 @@ STEPS = [
     (11, "代理用户拼错的影响", "s11_fraud_uid_quality.py"),
     (12, "调参与多个随机种子", "s12_fraud_gpu_seeds.py"),
     (13, "5 个种子各算一遍成本决策", "s13_fraud_policy_seeds.py"),
+    (14, "补充检验：答案晚到 30 天（先锁定，只算一次）", "s14_label_delay.py"),
+    (15, "补充检验：以前没有欺诈记录的用户（先锁定，只算一次）", "s15_new_fraudsters.py"),
 ]
 if {4, 5} & set(a.only):
     import shutil
