@@ -1,24 +1,49 @@
-# 点评平台异常评论识别
+# 社区异常评论识别
 
 项目网页：<https://bowang999.github.io/Bowang999/community-risk/>
 
-用 YelpChi 的 45,954 条评论，检验评论之间的关系能不能在同样的审核量下多找到可疑评论。标签是 Yelp 的过滤结果，不等于确认造假。离线研究，没有上线。
+用 YelpChi 的 45,954 条评论，检验评论之间的关系（同一用户、同一商家）能不能在同样的审核量下多找到异常评论。标签是 Yelp 的过滤结果，不等于确认造假。离线研究，没有上线。
 
-| 五次划分平均 | 只看单条评论 | 加入关系 |
-|---|---|---|
-| 平均精确率 | 0.852 | 0.923 |
-| 审核 1% 的命中数 | 92 | 92 |
-| 审核 10% 的命中数 | 831 | 887 |
+## 主要结果
 
-完整说明见 [研究报告](docs/研究报告.md) 和 [实验协议](docs/实验协议.md)。
+AP 是平均精确率，越高越好。下表是 3 个随机种子合起来、5 次切分的平均。
+
+| 模型 | 换一批用户 | 全是新用户 | 换一批商家 |
+|---|---|---|---|
+| LightGBM，不看关系 | 0.890 | 0.890 | 0.782 |
+| LightGBM，看关系 | **0.939** | 0.892 | 0.823 |
+| 图网络，原始特征 | 0.938 | **0.899** | **0.851** |
+| 图网络，与 LightGBM 同样特征 | 0.920 | 0.864 | 0.823 |
+
+- **关系有用。** 审核 10% 时，命中从 852 条升到 897 条，每千条送审的误报从 79 条降到 30 条。只审 1% 时没有提升，不看关系已经基本抓满。
+- **事先定好的主比较，图网络没有赢。** 给两类模型同样的特征，图网络在前两种设定下更差，换商家时分不出高低。
+- **只用原始特征的图网络，要三个模型合起来才追得上。** 单个模型在前两种设定下 15 次全部低于 LightGBM。换商家时的优势从 0.001 到 0.091，不稳定。所以最后选 LightGBM。
+- **新用户要去掉“同一用户”的关系。** 保留它，AP 会掉到 0.718，比不看关系的 0.890 更低。
+
+六类模型各随机搜索 40 组参数，规则写在正式结果之前。完整说明见 [研究报告](docs/研究报告.md)、[第二轮实验协议](docs/第二轮实验协议.md) 和 [补充检查规则](docs/第二轮补充检查_规则.md)。
 
 ## 运行
 
 ```
 pip install -r requirements.txt
 python -m pytest -q tests/community_risk
-python src/community_risk/run.py              # 从数据到图表
-python src/community_risk/run.py --from c04   # 从某一步继续
+
+# 第二轮：调参和最终评估，结果写到 results/community_risk/c2，中断后会接着跑
+python src/community_risk/c08_tune.py configs/community_risk/round2.json
+python src/community_risk/c08_tune.py configs/community_risk/round2_smoke.json   # 小样本试跑，只查环境
+
+# 补充检查：换掉邻居内容、逐类去掉关系、新用户
+python src/community_risk/c09_recheck.py
+
+# 第一轮
+python src/community_risk/run.py
 ```
 
+第二轮在一台 RTX 5060 笔记本上约 28 小时，峰值内存 2.2 GB。仓库里已有调参记录，直接运行会跳过调参；想从零重跑，复制一份配置并换掉 `run_id`。
+
 **数据**：从 <https://github.com/YingtongDou/CARE-GNN/tree/master/data> 下载 `YelpChi.zip`，解压到 `data/YelpChi/YelpChi.mat`。数据不包含在本仓库。
+
+## 结果文件
+
+- `results/community_risk/c2/`：第二轮，以这里为准。`08_compare.csv` 里的“可靠更好”只表示合起来后 5 次切分方向一致，要和单个模型的结果一起看。
+- `results/community_risk/c1/`：第一轮，只作对照。当时图网络没有认真调参。

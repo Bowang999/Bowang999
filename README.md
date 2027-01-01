@@ -32,5 +32,5 @@
 **互联网**
 
 - [中文评论内容审核](https://bowang999.github.io/Bowang999/content-review/)
-- [点评平台异常评论识别](https://bowang999.github.io/Bowang999/community-risk/)
+- [社区异常评论识别](https://bowang999.github.io/Bowang999/community-risk/)
 - [短视频个性化推荐系统](https://bowang999.github.io/Bowang999/short-video-recommendation/)

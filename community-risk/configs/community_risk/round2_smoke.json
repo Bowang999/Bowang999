@@ -1,0 +1,1 @@
+{"run_id": "c2_smoke", "split_seeds": [0, 1], "ratio": [0.6, 0.2, 0.2], "k_rates": [0.01, 0.02, 0.05, 0.1], "trials": 1, "init_seeds": [1, 2], "max_ep": 30, "bootstrap": 20}

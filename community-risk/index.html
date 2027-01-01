@@ -1,86 +1,292 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>点评平台异常评论识别</title><meta name="description" content="基于 YelpChi 数据，利用评论之间的关系识别可疑评论。"><link rel="icon" href="../mark.svg" type="image/svg+xml">
-<style>:root{color-scheme:light;--ink:#17212f;--body:#3a4656;--muted:#667384;--line:#dfe4ea;--soft:#f5f7fa;--blue:#2a78d6;--blue-d:#1c5cab;--orange:#eb6834;--ctx:#c2cad4;--tint:#eaf2fc}
-*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:28px;-webkit-text-size-adjust:100%}
-body{margin:0;background:#fff;color:var(--body);font:16.5px/1.85 "PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",system-ui,sans-serif}
-a{color:var(--blue-d);text-underline-offset:3px}
-.page{max-width:1160px;margin:0 auto;padding:0 28px;display:grid;grid-template-columns:196px minmax(0,1fr);gap:64px}
-.toc{position:sticky;top:0;align-self:start;padding:60px 0 24px;font-size:14.5px;line-height:1.5}
-.toc p{margin:0 0 12px;color:var(--muted);font-size:13px}
-.toc ol{list-style:none;margin:0;padding:0;counter-reset:t}.toc li{counter-increment:t}
-.toc a{display:flex;gap:10px;padding:7px 0;color:var(--body);text-decoration:none;border-bottom:1px solid transparent}
-.toc li a::before{content:counter(t);color:var(--muted);font-variant-numeric:tabular-nums;width:12px}
-.toc a:hover,.toc a.on{color:var(--blue-d)}.toc a.on{font-weight:650}.toc a.on::before{color:var(--blue-d)}
-.toc .back{display:block;margin-top:18px;padding-top:14px;border-top:1px solid var(--line);font-size:13.5px}
-main{padding:56px 0 90px}
-header h1{margin:0;color:var(--ink);font-size:clamp(28px,3.6vw,39px);line-height:1.32;font-weight:750;letter-spacing:-.01em;}
-header h1 span{display:inline-block}
-header .sub{margin:14px 0 0;color:var(--muted);font-size:15px}
-.sum{margin:30px 0 0;padding:22px 26px;background:var(--soft);border-radius:10px}.sum h2{margin:0 0 8px;font-size:16px;color:var(--ink)}.sum ol{margin:0;padding-left:1.35em}.sum li+li{margin-top:7px}.sum li::marker{color:var(--blue-d);font-weight:700}
-.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin:30px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.nums div{padding:18px 18px 16px 0}.nums div+div{padding-left:18px;border-left:1px solid var(--line)}
-.nums dt{font-size:13.5px;color:var(--muted);line-height:1.5}.nums dd{margin:4px 0 2px;font-size:27px;line-height:1.25;font-weight:720;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.01em}.nums span{font-size:13px;color:var(--muted);line-height:1.5;display:block}
-section{margin-top:64px;padding-top:34px;border-top:2px solid var(--ink)}
-section>h2{margin:0;color:var(--ink);font-size:25px;line-height:1.4;font-weight:740;display:flex;gap:14px}section>h2 i{font-style:normal;color:var(--blue-d);font-variant-numeric:tabular-nums}
-.key{margin:12px 0 0;font-size:17.5px;line-height:1.75;color:var(--ink);font-weight:600;text-wrap:pretty}
-h3{margin:36px 0 0;color:var(--ink);font-size:18.5px;line-height:1.5;font-weight:700}h3+p{margin-top:8px}
-p{margin:14px 0 0;max-width:46em;text-wrap:pretty}strong{color:var(--ink)}
-ul.l{margin:14px 0 0;padding-left:1.25em;max-width:46em}ul.l li+li{margin-top:9px}
-figure{margin:26px 0 0}figure .t{color:var(--ink);font-weight:680;font-size:15.5px;line-height:1.55}figure .t b{color:var(--muted);font-weight:500;margin-right:9px}
-figcaption{margin-top:8px;font-size:13.5px;line-height:1.7;color:var(--muted);max-width:52em}
-.c{margin-top:12px}svg{display:block;width:100%;font-family:inherit;overflow:visible}
-.lg{display:flex;flex-wrap:wrap;gap:4px 20px;margin-top:7px;font-size:13.5px}.lg i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px;vertical-align:-1px}
-.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14.5px;line-height:1.55;margin-top:12px;font-variant-numeric:tabular-nums}
-th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{text-align:left;padding-left:0}td.w{white-space:normal;min-width:13em}.txt th,.txt td{text-align:left}.txt td:first-child{min-width:8em}
-thead th{color:var(--muted);font-weight:500;border-bottom:1.5px solid #9aa6b5;vertical-align:bottom;font-size:13.5px}tr.hi td{color:var(--ink);font-weight:700;background:var(--tint)}tr.hi td:first-child{padding-left:10px}
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:26px;margin-top:16px;counter-reset:f}.flow>div{position:relative;border:1px solid var(--line);border-radius:10px;padding:15px 16px;counter-increment:f}
-.flow>div:not(:last-child)::after{content:"";position:absolute;right:-19px;top:50%;width:9px;height:9px;border:solid #8e9bab;border-width:1.8px 1.8px 0 0;transform:translateY(-50%) rotate(45deg)}
-.flow h4{margin:0;color:var(--ink);font-size:15.5px}.flow h4::before{content:counter(f) ". ";color:var(--blue-d)}.flow p{margin:5px 0 0;font-size:14px;line-height:1.65}.flow .n{color:var(--muted);font-size:13px}
-pre{margin:14px 0 0;padding:16px 18px;background:var(--soft);border-radius:8px;overflow-x:auto;font:13.5px/1.75 ui-monospace,Consolas,"Cascadia Mono",monospace;color:var(--ink)}
-footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-size:13.5px;color:var(--muted)}footer p{margin:5px 0 0;max-width:none}
-#tip{position:fixed;z-index:9;pointer-events:none;background:#17212f;color:#fff;font-size:13px;line-height:1.5;padding:7px 11px;border-radius:6px;opacity:0;max-width:280px}
-[data-t]{outline:none}[data-t]:hover{filter:brightness(.93)}
-@media(max-width:900px){.page{display:block;padding:0 20px;max-width:760px}.toc{position:sticky;top:0;z-index:5;background:#fff;padding:11px 0;border-bottom:1px solid var(--line);margin:0 -20px;overflow-x:auto}.toc p,.toc .back{display:none}.toc ol{display:flex;gap:20px;padding:0 20px;width:max-content}.toc a{padding:3px 0;white-space:nowrap;gap:6px}html{scroll-padding-top:62px}main{padding-top:30px}.nums{grid-template-columns:1fr 1fr}.nums div:nth-child(3){padding-left:0;border-left:0}.nums div:nth-child(n+3){border-top:1px solid var(--line)}.flow{grid-template-columns:1fr;gap:24px}.flow>div:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-15px;transform:translateX(-50%) rotate(135deg)}}
-@media(max-width:560px){body{font-size:16px}.sum{padding:18px 18px}.nums dd{font-size:23px}section{margin-top:50px}section>h2{font-size:22px;gap:10px}th,td{padding:8px 8px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-@media print{.toc{display:none}.page{display:block}}
-.intro{margin:22px 0 0;font-size:17.5px;line-height:1.85;color:var(--ink)}.intro+.intro{margin-top:12px}
-section>h2+p{margin-top:16px}td code,p code{font:13.5px ui-monospace,Consolas,monospace;color:var(--ink);background:var(--soft);padding:1px 5px;border-radius:4px}
-.eg{margin:16px 0 0;padding:14px 18px;background:var(--soft);border-radius:8px;max-width:46em}.eg p{margin:0}.eg p+p{margin-top:8px}
-@media(max-width:560px){td.w{min-width:9.5em}.txt td:first-child{min-width:5.5em}}
-</style></head><body><div class="page">
-<nav class="toc" aria-label="目录"><p>目录</p><ol><li><a href="#q">项目背景</a></li><li><a href="#d">数据介绍</a></li><li><a href="#m">方法</a></li><li><a href="#r">实验结果</a></li><li><a href="#n">没有效果的方法</a></li><li><a href="#l">不足之处</a></li><li><a href="#c">代码运行</a></li></ol><a class="back" href="https://bowang999.github.io/Bowang999/">返回研究记录</a></nav>
-<main><header><h1>点评平台异常评论识别</h1><p class="intro">这个项目用 Yelp 的 4.6 万条评论，识别可能被平台过滤的可疑评论，并检验评论之间的关系能不能帮上忙。</p><p class="intro">审核 10% 的评论时，加入关系后，找到的可疑评论从 831 条增加到 887 条，每一千条里的误报从 102 条降到 41 条。</p><dl class="nums"><div><dt>评论</dt><dd>45,954 条</dd><span>14.5% 被平台过滤</span></div><div><dt>审核 10% 的命中</dt><dd>887 条</dd><span>只看单条评论为 831 条</span></div><div><dt>每千条误报</dt><dd>41 条</dd><span>只看单条评论为 102 条</span></div><div><dt>平均精确率</dt><dd>0.923</dd><span>只看单条评论为 0.852</span></div></dl></header>
-<section id="q"><h2><i>1</i>项目背景</h2><p>点评网站上有人刷好评，也有人恶意差评。平台会自动过滤可疑评论，但审核员只能查看其中一小部分。</p><p>一条评论单独看可能很正常，和其他评论放在一起才显得可疑，例如同一个人发了很多条，或者同一家店在同一个月突然出现大量相同星级的评论。这个项目检验：把评论之间的关系也交给模型，能不能在同样的审核量下多找到一些可疑评论。</p><p>全部在公开数据上完成，没有在真实平台上使用。</p></section><section id="d"><h2><i>2</i>数据介绍</h2><h3>2.1　数据来源</h3><p>数据集叫 YelpChi，来自美国点评网站 Yelp，内容是芝加哥地区餐厅和酒店的评论。原始数据由 Rayana 和 Akoglu 在 2015 年整理，我使用的是后来的研究者（CARE-GNN，2020 年）加工好的版本，他们把评论之间的关系也整理了出来。</p><p>公开的文件里没有评论原文、用户名和店名，每条评论只用 32 个数字描述。</p><figure><div class="t"><b>表 1</b>数据规模</div><div class="scroll"><table class=txt><thead><tr><th>项目</th><th>数量</th><th>说明</th></tr></thead><tbody><tr><td>评论</td><td>45,954 条</td><td class=w>餐厅和酒店</td></tr><tr><td>被过滤的评论</td><td>6,677 条</td><td class=w>占 14.5%</td></tr><tr><td>每条评论的特征</td><td>32 个数字</td><td class=w>已统一到 0 至 1，没有缺失</td></tr><tr><td>用户</td><td>29,431 名</td><td class=w>由评论关系推算</td></tr><tr><td>只发过一条评论的用户</td><td>22,123 名</td><td class=w>占用户的 75%</td></tr></tbody></table></div></figure><h3>2.2　“可疑评论”是谁判断的</h3><p>标记来自 Yelp 自己的过滤系统：被过滤的记为 1，正常展示的记为 0。<strong>被过滤不等于确认造假。</strong>所以模型学到的是“像不像会被 Yelp 过滤的评论”，不能据此认定某个人作弊。</p><h3>2.3　一条评论有哪些信息</h3><figure><div class="t"><b>表 2</b>数据内容</div><div class="scroll"><table class=txt><thead><tr><th>内容</th><th>含义</th><th>在项目中的用途</th></tr></thead><tbody><tr><td>32 个特征</td><td class=w>前人根据评论内容、用户和店铺的行为计算的数字。这份文件没有附带每一列的名称</td><td class=w>模型输入</td></tr><tr><td>同用户关系</td><td class=w>两条评论是同一个人发的</td><td class=w>计算关系特征</td></tr><tr><td>同店同星级关系</td><td class=w>两条评论针对同一家店，星级也相同</td><td class=w>计算关系特征</td></tr><tr><td>同店同月关系</td><td class=w>两条评论针对同一家店，在同一个月发布</td><td class=w>计算关系特征</td></tr><tr><td>标记</td><td class=w>是否被 Yelp 过滤</td><td class=w>预测目标</td></tr></tbody></table></div></figure><div class="eg"><p><strong>举例：</strong>小李给 A 餐厅和 B 餐厅各写了一条评论，这两条就有“同用户”关系。小王也在同一个月评论了 A 餐厅，他和小李的那条就有“同店同月”关系。</p></div><h3>2.4　三种关系的特点</h3><figure><div class="t"><b>表 3</b>三种关系</div><div class="scroll"><table><thead><tr><th>关系</th><th>关系数量</th><th>每条评论平均关联几条（中位数）</th><th>没有任何关联的评论</th></tr></thead><tbody><tr><td>同用户</td><td>49,315</td><td>1</td><td>22,123</td></tr><tr><td>同店同星级</td><td>3,402,743</td><td>152</td><td>40</td></tr><tr><td>同店同月</td><td>573,616</td><td>23</td><td>522</td></tr></tbody></table></div></figure><ul class="l"><li><strong>同一个用户的评论，标记几乎总是一样。</strong>发过多条评论的用户里，98.8% 的人要么全部被过滤，要么全部正常。</li><li><strong>只发过一条评论的用户更可疑。</strong>他们的评论有 24.7% 被过滤，发过多条的只有 5.1%。</li><li><strong>同店的关系大多连着正常评论。</strong>热门店铺会关联几百条评论，其中绝大多数是普通顾客。</li></ul><figure><div class="t"><b>图 1</b>被过滤的比例</div><div class="c" id="one" data-a="被过滤的比例"></div></figure><h3>2.5　划分训练和测试</h3><p>60% 用于训练，20% 用于选择设置，20% 用于检验。<strong>同一个用户的评论只会出现在其中一份里</strong>，否则模型可能只是记住了这个人。我用五种不同的随机划分各做一次，结果取平均。每次检验约 9,250 条评论，其中约 1,336 条被过滤。</p><h3>2.6　数据检查和处理</h3><figure><div class="t"><b>表 4</b>发现的问题和处理办法</div><div class="scroll"><table class=txt><thead><tr><th>发现</th><th>处理办法</th></tr></thead><tbody><tr><td class=w>随机划分时，约 43% 的测试评论，作者也出现在训练数据里。</td><td class=w>按用户划分，保证没有重叠。</td></tr><tr><td class=w>32 个特征可能包含事后信息，例如用户一生的评论总数。</td><td class=w>没有时间和字段说明，无法核实，列为不足。</td></tr><tr><td class=w>店铺较少，模型可能记住某家店。</td><td class=w>另做一次按店铺划分的检验。</td></tr><tr><td class=w>文件里没有发布时间。</td><td class=w>不做“预测未来”的检验，也不这样描述结果。</td></tr></tbody></table></div></figure></section><section id="m"><h2><i>3</i>方法</h2><figure><div class="t"><b>图 2</b>从评论到审核名单</div><div class="flow"><div><h4>单条特征</h4><p>每条评论自带的 32 个数字。</p></div><div><h4>加入关系</h4><p>统计关联了几条评论，以及和它们平均相差多少。</p></div><div><h4>打分</h4><p>用 LightGBM 模型估计被过滤的可能性。</p></div><div><h4>审核名单</h4><p>按分数从高到低，取审核员看得完的数量。</p></div></div></figure><p>加入关系时，只使用其他评论的特征，不使用它们有没有被过滤，否则相当于提前看到答案。</p><h3>3.1　评价方法</h3><ul class="l"><li><strong>命中数</strong>：审核名单里，确实被过滤的评论有多少条。</li><li><strong>误报</strong>：审核名单里，实际正常的评论有多少条。</li><li><strong>平均精确率（AP）</strong>：综合衡量模型能否把可疑评论排在前面，满分是 1，随机排序约为 0.145。</li></ul></section><section id="r"><h2><i>4</i>实验结果</h2><h3>4.1　关系信息有没有用</h3><p>答案取决于审核量。只审核最可疑的 1%（约 92 条）时，两种模型都全部命中，加入关系没有区别。审核 10%（约 920 条）时，命中数从 831 条增加到 887 条，每一千条里的误报从 102 条降到 41 条。</p><figure><div class="t"><b>图 3</b>不同审核量下的命中数</div><div class="lg"><span><i style="background:#2a78d6"></i>加入关系</span><span><i style="background:#c2cad4"></i>只看单条评论</span></div><div class="c" id="bud" data-a="不同审核量下的命中数"></div><figcaption>五次随机划分的平均值。审核 5% 以上时，五次都是加入关系更好。</figcaption></figure><figure><div class="t"><b>表 5</b>不同模型的平均精确率（AP）</div><div class="scroll"><table><thead><tr><th>模型</th><th>AP</th></tr></thead><tbody><tr><td>逻辑回归，只看单条评论</td><td>0.412</td></tr><tr><td>LightGBM，只看单条评论</td><td>0.852</td></tr><tr><td>LightGBM，加上关联数量</td><td>0.890</td></tr><tr class=hi><td>LightGBM，加上关联数量和关联评论的特征</td><td>0.923</td></tr></tbody></table></div></figure><h3>4.2　提升是不是真的来自关系</h3><p>热门店铺的评论关联更多，模型可能只是认出了热门店铺。为了排除这种可能，我保留关联数量，但把关联评论的特征打乱。打乱后 AP 从 0.923 降到 0.870，说明关联评论的内容确实提供了信息。</p><h3>4.3　换成更难的检验</h3><p>上面的检验中，新评论可以看到同一批里的其他评论。如果更严格，新评论只能参考训练数据里的评论，直接加入关系反而会变差。</p><figure><div class="t"><b>图 4</b>不同检验方式下的 AP</div><div class="lg"><span><i style="background:#2a78d6"></i>加入关系</span><span><i style="background:#c2cad4"></i>只看单条评论</span></div><div class="c" id="hard" data-a="不同检验方式下的 AP"></div></figure><p>变差的原因是：训练数据里的评论能找到同一用户的其他评论，而全新用户的评论找不到，两边情况不同。去掉“同用户”关系后，AP 恢复到 0.868，略好于只看单条评论。</p><p>按店铺划分后，两种模型都明显下降，说明一部分成绩来自记住了店铺。如果用到全新的店铺，应该参考这一组数字。</p></section><section id="n"><h2><i>5</i>没有效果的方法</h2><figure><div class="t"><b>表 6</b>没有带来提升的方法</div><div class="scroll"><table class=txt><thead><tr><th>方法</th><th>做法</th><th>结果</th></tr></thead><tbody><tr><td class=w>图神经网络（GraphSAGE）</td><td class=w>让模型自己从关系中学习</td><td class=w>AP 0.745，低于 LightGBM 只看单条评论的 0.852</td></tr><tr><td class=w>同店同月关系</td><td class=w>三种关系中的一种</td><td class=w>去掉后 AP 从 0.923 升到 0.930，说明它没有帮助</td></tr><tr><td class=w>只审核 1% 时加入关系</td><td class=w>最初设定的主要目标</td><td class=w>两种模型都已全部命中，没有提升空间</td></tr></tbody></table></div></figure><p>图神经网络会把关联评论的信息平均起来。同店关系大多连着正常评论，平均之后，少数可疑评论的特征可能被冲淡。</p></section><section id="l"><h2><i>6</i>不足之处</h2><ul class="l"><li><strong>标记不等于事实。</strong>数据只说明 Yelp 是否过滤，没有人工确认是否造假。</li><li><strong>没有时间信息</strong>，不能说明对未来的评论同样有效。</li><li><strong>多数用户只有一条评论</strong>，审核名单会向他们集中。审核 5% 时，发过多条评论的用户，命中数反而减少了。</li><li><strong>主要目标没有提升。</strong>审核 10% 和 15% 是看过结果后补充的。</li><li><strong>图神经网络可能没有训练充分</strong>，也没有做大规模的参数调整。</li></ul></section><section id="c"><h2><i>7</i>代码运行</h2><p>项目用 Python 编写。数据从 <a href="https://github.com/YingtongDou/CARE-GNN/tree/master/data">CARE-GNN 仓库</a>下载，解压到 <code>data/YelpChi/YelpChi.mat</code> 后运行：</p><pre>pip install -r requirements.txt
-python -m pytest -q tests/community_risk    # 测试
-python src/community_risk/run.py            # 从数据到图表</pre><p>在 2 核的 Linux 环境中运行，内存最多用到 1.8 GB，不需要显卡。</p></section>
-<footer><p>数据集：Rayana 和 Akoglu，KDD 2015；关系版本来自 Dou 等，CARE-GNN，CIKM 2020。</p><p>Bo Wang, University of Cambridge</p></footer></main></div><div id="tip" role="status"></div>
-<script>const B='#2a78d6',O='#eb6834',G='#c2cad4',INK='#17212f',MU='#667384',BD='#3a4656',LN='#e3e8ee';
-const X=(x,y,s,a='start',c=BD,z=13.5,w=400)=>`<text x="${x}" y="${y}" text-anchor="${a}" fill="${c}" font-size="${z}" font-weight="${w}">${s}</text>`;
-const bar=(x,y,w,h,c,t)=>{const r=Math.min(4,w/2,h/2);return `<path tabindex="0" data-t="${t}" fill="${c}" d="M${x},${y}h${Math.max(0,w-r)}a${r},${r} 0 0 1 ${r},${r}v${h-2*r}a${r},${r} 0 0 1 -${r},${r}h-${Math.max(0,w-r)}z"/>`};
-// 横条：rows=[[名称,值,颜色?,说明?]]
-const H=(rows,o={})=>W=>{const m=W<560,L=m?0:(o.L||190),R=o.R||92,bh=o.bh||18,rh=m?bh+30:bh+16,mx=o.max||Math.max(...rows.map(r=>r[1])),f=o.f||(v=>v),x=v=>v/mx*(W-L-R);let s='';
-rows.forEach((r,i)=>{const y=i*rh+(m?22:4),c=r[2]||G,b=c==G?400:700;s+=m?X(0,y-7,r[0],'start',b==700?INK:BD,13.5,b):X(L-14,y+bh-4,r[0],'end',b==700?INK:BD,14,b);s+=bar(L,y,Math.max(2,x(r[1])),bh,c,`${r[0]}：${f(r[1])}${r[3]?'；'+r[3]:''}`)+X(L+x(r[1])+9,y+bh-4,f(r[1]),'start',INK,13.5,b)});
-return[rows.length*rh+(m?0:2),(m?'':`<line x1="${L}" x2="${L}" y1="0" y2="${rows.length*rh-8}" stroke="#9aa6b5"/>`)+s]};
-// 分组横条：rows=[[名称,[a,b]]]
-const H2=(rows,ser,o={})=>W=>{const m=W<560,L=m?0:(o.L||190),R=o.R||80,bh=15,g=3,rh=ser.length*(bh+g)+(m?36:20),mx=o.max||Math.max(...rows.flatMap(r=>r[1])),f=o.f,x=v=>v/mx*(W-L-R);let s='';
-rows.forEach((r,i)=>{const y=i*rh+(m?22:4);s+=m?X(0,y-7,r[0],'start',INK,13.5,600):X(L-14,y+(ser.length*(bh+g))/2+4,r[0],'end',BD,14);r[1].forEach((v,j)=>{const q=y+j*(bh+g);s+=bar(L,q,Math.max(2,x(v)),bh,ser[j][1],`${r[0]}，${ser[j][0]}：${f(v)}`)+X(L+x(v)+8,q+12,f(v),'start',INK,13)})});return[rows.length*rh,(m?'':`<line x1="${L}" x2="${L}" y1="0" y2="${rows.length*rh-12}" stroke="#9aa6b5"/>`)+s]};
-// 一条到底的占比
-const S=(rows,o={})=>W=>{const m=W<560,t=rows.reduce((a,r)=>a+r[1],0);let x=0,s='';const h=38;rows.forEach((r,i)=>{const w=r[1]/t*W;s+=`<rect tabindex="0" data-t="${r[0]}：${(r[1]/t*100).toFixed(1)}%" x="${x+(i?1:0)}" y="0" width="${Math.max(1,w-(i?1:0)-1)}" height="${h}" rx="3" fill="${r[2]}"/>`;if(w>46)s+=X(x+w/2,h/2+5,(r[1]/t*100).toFixed(0)+'%','middle',r[3]||INK,14,650);if(!m)s+=i==rows.length-1&&w<r[0].length*14?X(W,h+21,r[0],'end',BD,13):X(x+w/2,h+21,r[0],'middle',BD,13);x+=w});if(m)rows.forEach((r,i)=>{s+=`<rect x="0" y="${h+14+i*23}" width="11" height="11" rx="3" fill="${r[2]}"/>`+X(19,h+24+i*23,`${r[0]}　${(r[1]/t*100).toFixed(1)}%`,'start',BD,13.5)});return[m?h+16+rows.length*23:h+30,s]};
-const tip=document.getElementById('tip');const mv=e=>{const t=e.target.closest&&e.target.closest('[data-t]');if(!t){tip.style.opacity=0;return}tip.textContent=t.dataset.t;tip.style.opacity=1;const r=t.getBoundingClientRect(),x=e.clientX??r.left+r.width/2,y=e.clientY??r.top;tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,x+14))+'px';tip.style.top=Math.max(8,y-tip.offsetHeight-12)+'px'};
-document.addEventListener('pointermove',mv);document.addEventListener('focusin',mv);document.addEventListener('pointerdown',mv);
-const mount=C=>{const d=el=>{const W=el.clientWidth;if(W<100||el._w==W)return;el._w=W;const[h,s]=C[el.id](W);el.innerHTML=`<svg viewBox="0 0 ${W} ${h}" height="${h}" role="img" aria-label="${el.dataset.a||''}">${s}</svg>`};const ro=new ResizeObserver(q=>q.forEach(e=>d(e.target)));Object.keys(C).forEach(k=>{const e=document.getElementById(k);d(e);ro.observe(e)})};
-const as=[...document.querySelectorAll('.toc a[href^="#"]')],se=as.map(a=>document.querySelector(a.getAttribute('href')));const on=()=>{let k=0;se.forEach((s,i)=>{if(s.getBoundingClientRect().top<innerHeight*.35)k=i});as.forEach((a,i)=>a.classList.toggle('on',i==k))};addEventListener('scroll',on,{passive:true});on();
-// 竖条：rows=[[标签,值,颜色,提示]]，groups=[[名称,起,止]]
-const V=(rows,groups,o={})=>W=>{const h=150,top=22,mx=Math.max(...rows.map(r=>r[1])),n=rows.length,w=W/n,g=w>14?4:2;let s='';rows.forEach((r,i)=>{const b=r[1]/mx*h,x=i*w+g/2,q=w-g,y=top+h-b,k=Math.min(3,q/2);s+=`<path tabindex="0" data-t="${r[3]}" fill="${r[2]}" d="M${x},${top+h}v${-(b-k)}a${k},${k} 0 0 1 ${k},${-k}h${q-2*k}a${k},${k} 0 0 1 ${k},${k}v${b-k}z"/>`});s+=`<line x1="0" x2="${W}" y1="${top+h}" y2="${top+h}" stroke="#9aa6b5"/>`;groups.forEach(a=>{const c=(a[1]+a[2]+1)/2*w;s+=X(c,top+h+21,a[0],'middle',INK,14,650)+X(c,top+h+40,a[3],'middle',MU,W<560?11.5:13)});return[top+h+46,s]};
-// 折线：series=[[名称,颜色,值[],标签下移?]]，xs=标签
-const L_=(xs,ser,o={})=>W=>{const m=W<560,l=o.l||50,r=o.r||(m?14:o.er||120),h=o.h||230,t=14,f=o.f||(v=>v),lo=o.lo??0,hi=o.hi,x=i=>l+i/(xs.length-1)*(W-l-r),y=v=>t+(hi-v)/(hi-lo)*h;let s='';for(const g of o.ticks){s+=`<line x1="${l}" x2="${W-r}" y1="${y(g)}" y2="${y(g)}" stroke="${LN}"/>`+X(l-8,y(g)+4,f(g),'end',MU,12.5)}
-xs.forEach((q,i)=>{if((m?o.stm||3:o.st||1)&&i%(m?o.stm||3:o.st||1)==0)s+=X(x(i),t+h+22,q,'middle',MU,12.5)});if(o.xl)s+=X((l+W-r)/2,t+h+43,o.xl,'middle',MU,12.5);
-ser.forEach(a=>{s+=`<path d="${a[2].map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+','+y(v).toFixed(1)).join('')}" fill="none" stroke="${a[1]}" stroke-width="2.2" stroke-linejoin="round"/>`;a[2].forEach((v,i)=>{s+=`<circle cx="${x(i)}" cy="${y(v)}" r="${xs.length>16?2.4:3.6}" fill="${a[1]}"/><circle tabindex="0" data-t="${a[0]}，${xs[i]}：${(o.tf||f)(v)}" cx="${x(i)}" cy="${y(v)}" r="11" fill="transparent"/>`});if(!m&&o.end!==0)s+=X(x(xs.length-1)+11,y(a[2].at(-1))+(a[3]||0)+4,a[0],'start',INK,13,600)});return[t+h+(o.xl?50:30),s]};
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>社区异常评论识别</title>
+<meta name="claude:search" content="社区异常评论识别项目的作品集网页。读者可以看三条真实评论和它们的相关评论，拖动审核比例，比较不看关系、LightGBM 看关系、图神经网络三种做法各把它排在第几；还能切换三种考试和审核量。白底，内容包括数据、关系的作用、模型比较、审核量和不足。">
+<style>
+:root{--ink:#16202a;--body:#3b4650;--mute:#6b7680;--line:#dde1e4;--soft:#f4f5f5;--pass:#d3dade;--rev:#f2b632;--blk:#c9402f;--deep:#4f5a1e;--gray:#b4bdc3}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:24px;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--body);color-scheme:light;font:16.5px/1.85 "PingFang SC","Microsoft YaHei","Noto Sans SC","Noto Sans CJK SC",sans-serif;overflow-x:clip}
+h1,h2,h3{color:var(--ink);text-wrap:balance;margin:0}h1{font-size:clamp(30px,4vw,44px);line-height:1.25;font-weight:700}h2{font-size:clamp(23px,2.6vw,29px);line-height:1.4;font-weight:700}h3{font-size:18px;line-height:1.55;margin-top:44px}
+p{margin:14px 0 0;max-width:42em;text-wrap:pretty}b,strong{color:var(--ink);font-weight:650}a{color:var(--deep);text-underline-offset:3px}
+.w{max-width:1160px;margin:0 auto;padding:0 28px}
+.num{font-variant-numeric:tabular-nums}
+.cap{font-size:14px;line-height:1.7;color:var(--mute);margin-top:10px;max-width:50em}
+button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid #7fb0c6;outline-offset:2px}
+svg{display:block;width:100%;font-family:inherit;overflow:visible}
+@media(max-width:600px){.w{padding:0 18px}body{font-size:16px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
 
-const p0=v=>v.toFixed(0)+'%',p1=v=>v.toFixed(1)+'%',p2=v=>v.toFixed(2)+'%',n2=v=>v.toFixed(2),n3=v=>v.toFixed(3),nn=v=>Math.round(v).toLocaleString('en-US');
-mount({one:H([['用户只发过一条评论',24.68,B],['用户发过多条评论',5.11],['全部评论',14.53]],{f:p1,L:160}),
-bud:H2([['审核 1%',[92.2,92.2]],['审核 5%',[458.6,451.4]],['审核 10%',[887.4,830.8]],['审核 15%',[1152.2,1042.4]]],[['加入关系',B],['只看单条评论',G]],{f:nn,L:100}),
-hard:H2([['按用户划分（主要）',[.92255,.8521]],['严格，保留同用户关系',[.6965,.8521]],['严格，去掉同用户关系',[.8682,.8546]],['按店铺划分',[.7829,.7190]]],[['加入关系',B],['只看单条评论',G]],{f:n3,L:180})});
-</script></body></html>
+<style>
+.top{padding-top:22px;font-size:14px}.top a{text-decoration:none}
+.head{padding-top:34px}.intro{display:grid;grid-template-columns:1fr 1fr;gap:0 48px;margin-top:8px}.intro p{font-size:17.5px;line-height:1.8}
+.tool{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px 48px;margin-top:34px;align-items:start}
+.seg{display:inline-flex;border:1px solid #9aa5ac;border-radius:4px;overflow:hidden}.seg button{border:0;background:#fff;color:var(--body);padding:9px 16px;min-height:44px;font-size:15px}.seg button+button{border-left:1px solid #9aa5ac}.seg button[aria-pressed=true]{background:var(--ink);color:#fff}
+#net{touch-action:auto;margin-top:14px}#map{touch-action:none;cursor:crosshair;margin-top:14px;user-select:none;-webkit-user-select:none}
+.ctl label{display:grid;grid-template-columns:auto 1fr;font-size:15px;margin-top:4px}.ctl output{text-align:right;color:var(--ink);font-weight:650;font-size:19px;font-variant-numeric:tabular-nums}
+input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:var(--ink)}
+.loss{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.loss div{display:grid;grid-template-columns:5em minmax(0,1fr) 5.4em;gap:10px;align-items:center;height:38px;font-size:15px}.loss i{display:block;height:20px;min-width:2px}.loss span:last-child{text-align:right;font-variant-numeric:tabular-nums}.loss .on{color:var(--ink);font-weight:700}
+.say{margin-top:14px;color:var(--ink);min-height:7.6em;font-size:16px;line-height:1.75}
+.pre{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.pre button{border:1px solid #b9c1c6;background:#fff;border-radius:4px;min-height:44px;padding:6px 13px;font-size:14.5px;color:var(--ink)}.pre button:hover{border-color:var(--ink)}
+@media(max-width:860px){.tool,.intro{grid-template-columns:minmax(0,1fr)}.say{min-height:0}}
+</style>
+<div class="w top"><a href="https://bowang999.github.io/Bowang999/">返回项目目录</a></div>
+<header class="w head">
+<h1>社区异常评论识别</h1>
+<div class="intro"><p>刷出来的评论往往语气正常，单看一条很难发现。我用 4.6 万条 Yelp 评论研究一件事：除了看这条评论本身，再看看它和哪些评论有关系，能不能找得更准。</p>
+<p>关系有三种：同一个用户写的、给同一商家打了同样星级的、同一个月评论同一商家的。加入关系以后，人工审核最可疑的 10%，找到的异常评论平均从 852 条增加到 897 条。</p></div>
+<div class="tool">
+<div>
+<p class="t" style="margin:0 0 12px">看了有关系的评论，它的名次会变</p>
+<div class="seg" role="group" aria-label="选择例子" id="ex"></div>
+<svg id="net" role="img" aria-label="一条评论和它的三种关系"></svg>
+<p class="cap">三条都是真实评论。中间的圆是它自己，周围每个小点是一条有关系的评论。数据里没有评论原文，也没有用户名和店名。</p>
+<label class="ck"><input type="checkbox" id="ans"> 标出事后知道的异常评论（模型看不到这个答案）</label>
+</div>
+<div class="ctl">
+<label for="cut">人工审核最可疑的<output id="oc"></output><input id="cut" type="range" min="1" max="20" value="10"></label>
+<p class="cap" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">三种做法把它排在第几？考试里共有 9,200 条评论，排得越前越可疑。刻度不均匀，前面的名次放大了。每种做法都是 3 个模型合起来</p>
+<svg id="rank" role="img" aria-label="三种做法给这条评论的名次" style="margin-top:8px"></svg>
+<p class="say" id="say" aria-live="polite"></p>
+</div>
+</div>
+<div class="steps"><h2>这个项目回答了三个问题</h2>
+<a href="#rel"><b>看关系，真的有用吗？</b>有用。整体成绩从 0.890 升到 0.939。把有关系的评论换成随机的，提升几乎全没了。</a>
+<a href="#exam"><b>图神经网络值得用吗？</b>单个图网络多数时候不如 LightGBM。训练三个合起来才能打平，遇到没见过的商家时略高，但不稳定。</a>
+<a href="#budget"><b>什么时候不用看关系？</b>只审最可疑的 1% 时，不看关系也几乎全对。审到 5% 以上，关系才慢慢显出用处。</a></div>
+<section class="flow" id="steps">
+<h2>六步，从评论数据到审核名单</h2>
+<p>点每一步，看为什么要做、怎么做、得到了什么。下面用上面的第一条评论走完全程。</p>
+<div class="fl" id="fl"></div>
+</section>
+</header>
+<style>
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:64px}.steps h2{grid-column:1/-1;font-size:20px;margin-bottom:-10px}.steps a{display:block;text-decoration:none;color:var(--body);font-size:15.5px;line-height:1.75;border-top:3px solid var(--deep);padding-top:12px}.steps b{display:block;font-size:17px;margin-bottom:4px}.steps a:hover b{text-decoration:underline;text-underline-offset:4px}@media(max-width:860px){.steps{grid-template-columns:minmax(0,1fr);gap:22px;margin-top:44px}}
+.flow{border:0;padding:64px 0 0}.flow h2{font-size:clamp(22px,2.4vw,27px)}
+.fl{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0 26px;margin-top:22px}
+.fl button{position:relative;grid-row:1;text-align:left;border:1px solid #b9c1c6;border-radius:4px;background:#fff;color:var(--body);padding:13px 13px 14px;min-height:112px;font-size:14px;line-height:1.55;display:flex;flex-direction:column;align-items:flex-start}
+.fl button b{display:block;font-size:16px;margin-bottom:4px}.fl button small{font-size:13px;text-wrap:balance;color:var(--mute)}
+.fl button:not(:last-of-type)::after{content:"";position:absolute;left:calc(100% + 5px);top:50%;width:10px;height:10px;border:solid #7f8a92;border-width:2px 2px 0 0;transform:translateY(-50%) rotate(45deg)}
+.fl button:hover{border-color:var(--ink)}.fl button[aria-expanded=true]{background:var(--deep);border-color:var(--deep);color:#e2ecf0}.fl button[aria-expanded=true] b{color:#fff}.fl button[aria-expanded=true] small{color:#cbdde5}
+.fp{grid-row:2;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:0 52px;border-top:3px solid var(--deep);margin-top:18px;padding-top:20px;min-height:270px}
+.fp dl{margin:0;display:grid;grid-template-columns:6em minmax(0,1fr);gap:12px 0;align-content:start}.fp dt{color:var(--mute);font-size:15px}.fp dd{margin:0;max-width:36em}
+.fp aside{background:var(--soft);padding:16px 20px 18px;align-self:start}.fp aside p{margin:0;font-size:15px;line-height:1.75}.fp aside .v{font-size:25px;line-height:1.4;font-weight:650;color:var(--ink);margin:6px 0 4px}
+.fp .go{grid-column:1/-1;margin-top:18px;display:flex;gap:22px;align-items:center;font-size:15px}.fp .go button{all:unset;cursor:pointer;color:var(--deep);text-decoration:underline;text-underline-offset:3px;padding:8px 0}.fp .go button:focus-visible{outline:3px solid #7fb0c6}
+@media(max-width:860px){.fl{display:block}.fl button.s{width:100%;min-height:0;margin-top:10px}.fl button.s::after{display:none}.fp{grid-template-columns:minmax(0,1fr);gap:18px 0;margin-top:0;border-top:0;padding:18px 0 14px;min-height:0}.fp dl{grid-template-columns:minmax(0,1fr);gap:2px 0}.fp dd{margin-bottom:12px}}
+.doc{display:grid;grid-template-columns:150px minmax(0,1fr);gap:56px;margin-top:84px}
+nav{position:sticky;top:0;align-self:start;padding-top:34px;font-size:14.5px;line-height:1.5}nav a{display:block;padding:7px 0;color:var(--mute);text-decoration:none}nav a:hover,nav a.on{color:var(--ink)}nav a.on{font-weight:650}
+section{padding:30px 0 62px;border-top:1px solid var(--ink)}
+table{border-collapse:collapse;width:100%;margin-top:14px;font-size:15px;line-height:1.6}th,td{text-align:left;padding:10px 18px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:500;color:var(--mute);font-size:14px}td:first-child{color:var(--ink)}td:last-child,th:last-child{padding-right:0}.r td:not(:first-child),.r th:not(:first-child){text-align:right;font-variant-numeric:tabular-nums}.best td{font-weight:700;color:var(--ink)}
+.sc{overflow-x:auto}code{font:14px ui-monospace,Consolas,monospace;color:var(--ink)}
+.t{color:var(--ink);font-weight:650;margin:34px 0 8px;font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:20px 44px}.two .t{margin-top:30px}
+details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}summary{cursor:pointer;padding:12px 0;color:var(--deep);font-size:15.5px}details>*:last-child{margin-bottom:20px}
+@media(max-width:900px){.doc{display:block;margin-top:56px}nav{position:static;display:flex;gap:20px;overflow-x:auto;padding:0 0 14px}nav a{flex:none}}
+@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}.st thead{display:none}.st tr{display:block;border-bottom:1px solid var(--line);padding:10px 0}.st td{display:block;border:0;padding:1px 0}.st td:first-child{font-weight:650}.r{font-size:14px}.r th,.r td{padding-right:10px}}
+</style>
+<style>
+.ck{display:inline-flex;gap:9px;align-items:center;margin-top:12px;font-size:15px;min-height:44px;cursor:pointer;color:var(--ink)}.ck input{width:18px;height:18px;accent-color:var(--ink)}
+.lab{display:block;margin-top:14px;font-size:15.5px;color:var(--ink)}
+.seg button{padding:9px 14px}@media(max-width:480px){.seg{display:flex}.seg button{flex:1;padding:8px 6px;font-size:14px}}
+</style>
+<div class="w doc">
+<nav id="nav" aria-label="页内目录"><a href="#steps">项目流程</a><a href="#why">为什么难</a><a href="#data">数据</a><a href="#rel">关系有没有用</a><a href="#exam">三种考试</a><a href="#budget">审多少条</a><a href="#fail">没用上的方法</a><a href="#limit">不足</a><a href="#code">代码</a></nav>
+<main>
+
+<section id="why">
+<h2>为什么单看一条评论不够</h2>
+<p>一条五星好评，可能来自满意的顾客，也可能是花钱买来的，文字上看不出区别。但如果同一家店短时间里冒出一批相似的五星评论，就值得留意。</p>
+<p>麻烦在于，关系也会骗人。热门商家本来就有几百条评论，绝大多数是普通顾客写的。如果只因为“和很多评论有关系”就怀疑，会误伤很多人。</p>
+<p>审核员的时间也有限，不可能每条都看。所以模型要做的是<strong>把评论从最可疑到最不可疑排好队</strong>，审核员从前往后看，看多少由人手决定。</p>
+</section>
+
+<section id="data">
+<h2>数据是 45,954 条 Yelp 评论</h2>
+<p>数据叫 YelpChi，包含 Yelp 上芝加哥一带酒店和餐馆的评论，由石溪大学的研究者整理，我用的是 CARE-GNN 论文公开的版本。每条评论有 32 个数字特征，来自原论文，具体是哪些没有随数据写明。</p>
+<table class="st"><thead><tr><th>项目</th><th>数值</th><th>说明</th></tr></thead><tbody>
+<tr><td>异常评论</td><td>6,677 条，占 14.5%</td><td>被 Yelp 自动过滤掉的评论，不等于已经确认是刷的</td></tr>
+<tr><td>用户</td><td>29,431 个</td><td>四分之三的用户只写过一条</td></tr>
+<tr><td>评论原文和时间</td><td>没有</td><td>只有数字特征和评论之间的关系</td></tr></tbody></table>
+<h3>三种关系差别很大</h3>
+<p>先看一条评论通常连着几条，再看连着的评论里有多少是异常的。</p><table class="r"><thead><tr><th>关系</th><th>连着几条</th><th>自己异常时</th><th>自己正常时</th></tr></thead><tbody>
+<tr><td>同一用户</td><td>1 条</td><td>92.5%</td><td>0.4%</td></tr>
+<tr><td>同一商家、同样星级</td><td>152 条</td><td>20.5%</td><td>13.5%</td></tr>
+<tr><td>同一商家、同一个月</td><td>23 条</td><td>18.0%</td><td>14.0%</td></tr></tbody></table>
+<p>同一个用户的评论，几乎要么全被过滤，要么全没有。另外两种关系弱得多，连着的大多是正常评论。</p>
+<h3>同一个用户不能既用来训练，又用来考试</h3>
+<p>正因为同一用户的答案几乎一样，如果他的一部分评论拿去训练，另一部分拿来考试，就像考前看过答案。所以我按用户来分：一个用户的全部评论只会出现在其中一份里。</p>
+<svg id="split" role="img" aria-label="数据按用户切分"></svg>
+<p class="cap">这是第一次切分的条数。我用不同的随机顺序切了 5 次，后面的成绩都是 5 次的平均。</p>
+</section>
+
+<section id="rel">
+<h2>看关系有用，而且不只是因为商家热门</h2>
+<p>每种关系我算三样东西：有几条相关评论、它们的特征平均是多少、这条评论和平均差多少。这样一条评论从 32 个特征变成 230 个。</p>
+<p>成绩用 AP 表示。把评论按可疑程度排好队，真正的异常越集中在前面，AP 越高。满分是 1，随便排大约是 0.145。</p>
+<p class="t">LightGBM 的 AP，考没见过的用户</p>
+<svg id="main" role="img" aria-label="加关系前后的成绩"></svg>
+<p>光看这个还不够。热门商家的评论连得多，模型可能只是学会了“哪里热闹”。所以我做了一个对照：每条评论有几条相关评论不变，但把它们的内容换成随机挑来的。</p>
+<svg id="abl" style="margin-top:20px" role="img" aria-label="打乱关系和去掉关系的成绩"></svg>
+<p class="cap">5 次切分的平均，每次切分里打乱后的成绩都更低。</p>
+<p>换成随机评论以后，成绩从 0.939 掉到 0.894，和完全不看关系的 0.890 差不多。只看有几条相关评论，也能到 0.916；再看它们的内容，才到 0.939。所以数量和内容都有用，不只是“哪里热闹”。</p>
+<h3>最强的关系，对新用户反而有害</h3>
+<p>同一用户这个关系最强，但新用户只有一条评论，用不上它。模型在训练时习惯了依赖它，遇到新用户就会判断错。</p>
+<table class="r"><thead><tr><th>假设考试里的人都是新用户</th><th>AP</th></tr></thead><tbody>
+<tr><td>不看关系</td><td>0.890</td></tr><tr><td>三种关系都看</td><td>0.718</td></tr><tr class="best"><td>去掉“同一用户”，只看另外两种</td><td>0.892</td></tr></tbody></table>
+<p class="cap">LightGBM，5 次切分的平均。</p>
+<p>去掉以后成绩恢复了，但也只和不看关系差不多。所以面对新用户，一定不能直接用看三种关系的模型，用简单的版本就够。</p>
+</section>
+
+<section id="exam">
+<h2>图网络要三个合起来，才追得上 LightGBM</h2>
+<p>LightGBM 需要我先把关系算成特征。图神经网络（下面简称图网络）可以直接沿着关系读取相关评论，自己决定怎么用。我给两类模型各试了 40 组参数，再用三种考试比较，一种比一种难。</p>
+<table class="st"><thead><tr><th>考试</th><th>怎么考</th><th>像什么情况</th></tr></thead><tbody>
+<tr><td>换一批用户</td><td>考试里的用户没有在训练里出现过</td><td>定期清查已有的评论</td></tr>
+<tr><td>全是新用户</td><td>再去掉“同一用户”的关系，只能看到训练过的评论</td><td>刚注册的人写了第一条</td></tr>
+<tr><td>换一批商家</td><td>考试里的商家没有在训练里出现过</td><td>扩展到新的城市或新店</td></tr></tbody></table>
+<div class="pre" id="eb" role="group" aria-label="选择考试" style="margin-top:28px"></div>
+<div class="seg" id="em" role="group" aria-label="单个模型还是三个合起来" style="margin-top:14px"></div>
+<svg id="pair" role="img" aria-label="每次切分里两种方法的成绩" style="margin-top:14px"></svg>
+<p class="cap" id="ec"></p>
+<p id="es" aria-live="polite" style="min-height:7.4em"></p>
+<p>每种模型我都重复训练了 3 遍，把 3 个分数平均起来就是“合起来”。图网络合起来以后涨得多，换一批用户时从 0.923 升到 0.938。LightGBM 几乎不变。</p>
+<h3>开始之前定下的那场比较，图网络没有赢</h3>
+<p>看到结果之前，我规定主要比较的是：给图网络和 LightGBM <strong>完全一样的 230 个特征</strong>，看多出来的关系结构有没有用。结果前两种考试里图网络都更差，换商家时分不出高低。</p>
+<p>能追上 LightGBM 的是另一个版本：只给它 32 个原始特征和相关评论的数量，其余让它自己学。我猜是因为算好的特征和它自己学的重复了，没有单独验证。</p>
+<table class="r"><thead><tr><th>5 次切分的平均 AP</th><th>换用户</th><th>新用户</th><th>换商家</th></tr></thead><tbody>
+<tr><td>LightGBM，不看关系</td><td>0.890</td><td>0.890</td><td>0.782</td></tr>
+<tr><td>LightGBM，看关系</td><td><strong>0.939</strong></td><td>0.892</td><td>0.823</td></tr>
+<tr><td>图网络，原始特征</td><td>0.938</td><td><strong>0.899</strong></td><td><strong>0.851</strong></td></tr>
+<tr><td>图网络，同样的 230 个特征</td><td>0.920</td><td>0.864</td><td>0.823</td></tr></tbody></table>
+<p class="cap">都是 3 个模型合起来的成绩。</p>
+<p>所以我选 LightGBM：一个模型就有 0.938，训练快，也容易解释。图网络要训练三个才打平。遇到新商家时它可以当候选，但要先在新数据上确认。</p>
+</section>
+
+<section id="budget">
+<h2>审得太少，看不出关系的用处</h2>
+<p>选一种考试，再拖动审核的比例，看三种做法各找到多少条异常评论。每种做法都是 3 个模型合起来的结果。</p>
+<div class="pre" id="bb" role="group" aria-label="选择考试"></div>
+<label class="lab" for="bq">审核最可疑的 <strong id="bn"></strong><input id="bq" type="range" min="0" max="10" step="1" value="7"></label>
+<svg id="bud" role="img" aria-label="不同审核量下找到的异常评论" style="margin-top:14px"></svg>
+<p id="bs" aria-live="polite" style="min-height:5.6em"></p>
+<svg id="gain" role="img" aria-label="比不看关系多找到的条数" style="margin-top:22px"></svg>
+<p class="cap" id="gc"></p>
+<h3>多找到的，和原来的不是同一批</h3>
+<p>第一次切分里审前 10%，看关系的 LightGBM 新找到 164 条异常，但原来能找到的里面也丢了 131 条，净增加 33 条。正常评论则少误伤了 33 条。关系不是单纯的加分，它会改变审核员看到谁。</p>
+</section>
+
+<section id="fail">
+<h2>试过但没用上的方法</h2>
+<table class="st"><thead><tr><th>方法</th><th>想法</th><th>结果</th></tr></thead><tbody>
+<tr><td>两种模型合并</td><td>LightGBM 和图网络各有所长</td><td>换用户时 AP 只多 0.002；换商家时不如三个图网络合起来</td></tr>
+<tr><td>普通神经网络</td><td>不用关系结构，只换一种模型</td><td>AP 0.846，看关系的版本 0.914，都不如 LightGBM</td></tr>
+<tr><td>同一个月的关系</td><td>集中出现的评论更可疑</td><td>去掉它，LightGBM 的 AP 反而从 0.939 升到 0.946，5 次切分都更高</td></tr>
+<tr><td>逻辑回归</td><td>最简单、最好解释</td><td>AP 只有 0.412</td></tr></tbody></table>
+<p class="cap">同一个月的关系仍然留在最终模型里，因为三种关系是一开始就定好的，我没有看完结果再改。</p>
+</section>
+
+<section id="limit">
+<h2>还有哪些不足</h2>
+<p><strong>答案不是真相。</strong>“异常”是指被 Yelp 过滤，模型学到的是 Yelp 会过滤什么。只写过一条评论的人，被过滤的比例高达 24.7%，其中很可能有冤枉的，模型会跟着学。</p>
+<p><strong>图网络的优势不牢靠。</strong>它要三个合起来才行。换商家的五次考试里，最多比 LightGBM 高 0.091，最少只高 0.001，去掉最高的那次，平均只高 0.012。商家是我根据评论之间的关系推断的，一共 209 组，大小差别很大，考试里也还有一部分在训练中出现过的用户。</p>
+<p><strong>没有时间顺序。</strong>数据里没有日期，没法模拟“评论刚发出来时”的情况。那时相关的评论还很少，效果应该会差一些。</p>
+<p><strong>五次切分来自同一份数据。</strong>它们能说明换一种切法结果稳不稳，不能代替换一份新数据。</p>
+<p><strong>模型只负责排队。</strong>它不能证明谁在刷评论，处理之前仍然需要人看。</p>
+</section>
+
+<section id="code">
+<h2>代码</h2>
+<p>用 Python 写成，图网络用 PyTorch 实现。<a href="https://github.com/Bowang999/Bowang999/tree/main/community-risk">代码和实验记录在 GitHub</a>。调参和最终考试一共训练了 510 次，在一台 RTX 5060 笔记本上跑了约 28 小时。</p>
+<p class="cap">数据集：YelpChi，Rayana 与 Akoglu 整理（KDD 2015），图版本来自 CARE-GNN（Dou 等，CIKM 2020）。需要自行下载，只用于研究。<br>Bo Wang，University of Cambridge</p>
+</section>
+</main>
+</div>
+
+<script>
+{
+const $=i=>document.getElementById(i),INK='#16202a',MU='#6b7680',DEEP='#4f5a1e',GR='#b4bdc3',nf=x=>Math.round(x).toLocaleString('en-US'),V=[];
+const T=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.z||14}" fill="${o.c||'#3b4650'}" text-anchor="${o.a||'start'}" ${o.b?'font-weight="650"':''} ${o.r?`transform="rotate(${o.r} ${x} ${y})"`:''}>${s}</text>`;
+function bars(id,D,f,o={}){const s=$(id),W=s.clientWidth,rh=o.rh||34,L=Math.min(o.L||90,W*.45),R=o.R||62,m=o.max||Math.max(...D.map(d=>d[1]));let h='';
+ D.forEach((d,i)=>{const y=i*rh,w=(W-L-R)*d[1]/m;h+=T(0,y+21,d[0],{c:d[2]?INK:'#3b4650',b:d[2]})+`<rect x="${L}" y="${y+6}" width="${Math.max(1,w)}" height="${rh-14}" fill="${d[3]||(d[2]?DEEP:GR)}"/>`+T(L+w+7,y+21,f(d[1]),{c:INK,b:d[2]})});
+ s.setAttribute('height',D.length*rh);s.setAttribute('viewBox',`0 0 ${W} ${D.length*rh}`);s.innerHTML=h}
+// 例子：名次来自第一次切分（换一批用户）
+const EX=[{b:'找到了',t:'看关系，找到了漏掉的异常',r:[2505,201,318],y:1,g:[[0,0],[21,15],[28,3]]},{b:'还了清白',t:'看关系，少冤枉一条正常评论',r:[705,1946,6552],y:0,g:[[2,0],[36,10],[4,0]]},{b:'反而漏了',t:'看关系，反而漏了一条异常',r:[542,1712,2069],y:1,g:[[1,1],[54,8],[33,4]]}];
+const MN=['不看关系','LightGBM 看关系','图网络'],MC=[GR,DEEP,'#c98a1b'],RED='#c9402f',N=9200;let ex=0,cut=10;
+$('ex').innerHTML=EX.map((e,i)=>`<button data-i="${i}">${e.b}</button>`).join('');
+function net(){
+ const s=$('net'),W=s.clientWidth,n=W<520,H=n?432:430,e=EX[ex],show=$('ans').checked,cx=W/2,cy=n?206:212,G=['同一用户','同商家、同样星级','同商家、同一个月'];
+ const P=n?[[W/2,52],[W*.23,322],[W*.77,322]]:[[W*.5,58],[W*.2,300],[W*.8,300]];let h='',c='';
+ e.g.forEach(([k,b],j)=>{const [x,y]=P[j];h+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="${k?'#9aa5ac':'#dde1e4'}" stroke-width="${k?2:1.5}" ${k?'':'stroke-dasharray="4 4"'}/>`;
+  const R=j?(n?58:74):40;c+=`<circle cx="${x}" cy="${y}" r="${R}" fill="#fff" stroke="${k?'#b9c1c6':'#dde1e4'}"/>`;
+  // 小点按向日葵排布；事后异常的均匀散开
+  for(let i=0;i<k;i++){const a=i*2.39996,q=Math.sqrt((i+.5)/Math.max(k,8))*(R-10),bad=show&&Math.floor((i+1)*b/k)>Math.floor(i*b/k);c+=`<circle cx="${(x+q*Math.cos(a)).toFixed(1)}" cy="${(y+q*Math.sin(a)).toFixed(1)}" r="${n?4:5}" fill="${bad?RED:'#aab4ba'}"/>`}
+  const t=k?`${k} 条`+(show?`，${b} 条异常`:''):'没有';
+  c+=j?T(x,y+R+20,G[j],{a:'middle',c:INK,b:1,z:n?13.5:15})+T(x,y+R+39,t,{a:'middle',z:13.5}):T(x+R+10,y-2,G[0],{c:INK,b:1,z:n?13.5:15})+T(x+R+10,y+17,t,{z:13.5})});
+ const f=show?(e.y?RED:'#aab4ba'):INK;c+=`<circle cx="${cx}" cy="${cy}" r="19" fill="${f}" stroke="#fff" stroke-width="4"/>`+T(cx+28,cy+5,show?(e.y?'这条评论：异常':'这条评论：正常'):'这条评论',{c:INK,b:1,z:n?13.5:15});
+ s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h+c}
+function rank(){
+ const s=$('rank'),W=s.clientWidth,e=EX[ex],k=Math.floor(N*cut/100),x=v=>Math.sqrt(v/N)*(W-2)+1,rh=62,H=3*rh+34;let h=`<rect x="0" y="0" width="${x(k)}" height="${3*rh}" fill="#f0f1e6"/><line x1="${x(k)}" x2="${x(k)}" y1="0" y2="${3*rh}" stroke="${INK}" stroke-dasharray="4 3"/>`;
+ e.r.forEach((r,i)=>{const y=i*rh+42,ok=r<=k,X=x(r);h+=T(6,y-20,MN[i],{z:14,c:INK})+T(W-4,y-20,'第 '+nf(r)+' 名',{a:'end',b:1,c:INK,z:14.5})+`<line x1="1" x2="${W-1}" y1="${y}" y2="${y}" stroke="#cfd5d9" stroke-width="2"/><circle cx="${X}" cy="${y}" r="8" fill="${MC[i]}" stroke="#fff" stroke-width="2"/>`});
+ h+=T(Math.max(2,Math.min(x(k),W-96)),3*rh+20,'审到第 '+nf(k)+' 条',{z:13,c:MU});s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;
+ $('oc').textContent=cut+'%';$('cut').setAttribute('aria-valuetext',cut+'%');
+ const inn=e.r.map(r=>r<=k),L=i=>MN.filter((_,j)=>inn[j]==i).join('、'),a=inn.filter(Boolean).length,w=e.y?'事后看，它确实异常。':'事后看，它是正常评论。';
+ $('say').innerHTML=`<strong>${EX[ex].t}。</strong>${w}`+(a==0?'审到这里，三种做法都不会看它，'+(e.y?'漏掉了。':'没有误伤。'):a==3?'审到这里，三种做法都会看它，'+(e.y?'能抓到。':'白花了审核时间。'):`审到这里，${L(true)}会看它，${L(false)}不会。`)}
+const hero=()=>{$('ex').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i==ex));net();rank()};
+$('ex').onclick=e=>{if(e.target.dataset.i){ex=+e.target.dataset.i;hero()}};$('ans').onchange=net;$('cut').oninput=e=>{cut=+e.target.value;rank()};V.push(hero);
+
+const FL=[
+['整理关系','三种关系，四万多条评论','刷评论的人常常成批行动，要先知道哪些评论有关系。','从公开数据读出同一用户、同商家同样星级、同商家同一个月三种关系，并检查有没有重复和错误。','45,954 条评论，约 403 万对关系。','48 条相关评论','21 条同商家同样星级，28 条同商家同一个月，有 1 条两种都算。这个用户只写过这一条。','data'],
+['按用户切分','同一用户只在一份里','同一用户的评论答案几乎一样，混在一起等于考前看过答案。','六成评论训练，两成选参数，两成考试。一个用户只出现在其中一份，换随机顺序切 5 次。','每次约 9,250 条评论用来考试。','分到考试里','它有没有被过滤，排好名次以前不给模型看。','data'],
+['计算特征','把关系变成数字','LightGBM 看不懂关系，只能看数字。','每种关系算有几条、平均特征是多少、自己和平均差多少。','一条评论从 32 个特征变成 230 个。','多了 198 个数字','没有同一用户的评论，那一部分记为缺失。','rel'],
+['训练模型','LightGBM 对图网络','想知道图网络值不值得用，两边要同样认真地调。','六种做法各试 40 组参数，只用第一次切分的选参数那一份来挑。','240 组参数，全部训练到不再进步为止。','从第 2,505 升到第 201','第一个是不看关系的名次，第二个是 LightGBM 看关系以后的名次。图网络排第 318。','rel'],
+['三种考试','一种比一种难','只在熟悉的情况下考，看不出换个环境还行不行。','分别考没见过的用户、新用户、没见过的商家，每种 5 次，每次重复训练 3 遍。','单个图网络多数时候不如 LightGBM，三个合起来才追上。','参加第一种考试','它的用户没有在训练里出现过，不过商家出现过。','exam'],
+['排审核名单','从最可疑的开始看','审核员看不完所有评论。','按可疑程度排队，比较审前 1% 到前 20% 时各能找到多少。','只审 1% 不用看关系，审 10% 平均能多找到 45 条。','审前 3% 就能看到它','不看关系的话，要审到前 28% 才轮到它。事后看，它确实被过滤了。','budget']];
+{const box=$('fl'),pn=document.createElement('div');pn.className='fp';pn.id='fp';pn.setAttribute('aria-live','polite');
+ box.innerHTML=FL.map((d,i)=>`<button class="s" data-i="${i}" aria-controls="fp"><b>${i+1} ${d[0]}</b><small>${d[1]}</small></button>`).join('');const B=[...box.children];
+ const show=(i,mv)=>{const d=FL[i];B.forEach((b,j)=>b.setAttribute('aria-expanded',j==i));pn.innerHTML=`<dl><dt>为什么做</dt><dd>${d[2]}</dd><dt>怎么做</dt><dd>${d[3]}</dd><dt>得到什么</dt><dd><strong>${d[4]}</strong></dd></dl><aside><p>这条评论</p><p class="v">${d[5]}</p><p>${d[6]}</p></aside><div class="go"><a href="#${d[7]}">看详细内容</a>${i<5?`<button type="button" data-n="${i+1}">下一步：${FL[i+1][0]}</button>`:''}</div>`;B[i].after(pn);if(mv&&innerWidth<=860)B[i].scrollIntoView({block:'start'})};
+ box.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.n){show(+b.dataset.n,1);B[+b.dataset.n].focus({preventScroll:true})}else show(+b.dataset.i)};show(0)}
+
+
+V.push(()=>{const s=$('split'),W=s.clientWidth,S=[[27499,'训练模型',DEEP],[9255,'选参数','#a3aa7c'],[9200,'考试',INK]],t=45954;let h='',x=0;S.forEach(([k,l,c])=>{const w=k/t*W;h+=`<rect x="${x}" y="8" width="${w-2}" height="34" fill="${c}"/>`+T(x,66,l,{b:1,c:INK})+T(x,87,nf(k)+' 条',{z:13});x+=w});s.setAttribute('height',94);s.setAttribute('viewBox',`0 0 ${W} 94`);s.style.marginTop='18px';s.innerHTML=h});
+const f3=v=>v.toFixed(3);
+V.push(()=>bars('main',[['不看关系',.8897],['看关系',.9389,1]],f3,{L:92,max:1,rh:40}));
+V.push(()=>bars('abl',[['三种关系都看',.9389,1],['只看有几条',.9164],['内容换成随机的',.8936,0,'#c9ad72'],['完全不看关系',.8897]],f3,{L:156,max:1,rh:38}));
+
+// 三种考试：每次切分的两个点
+const EN=['换一批用户','全是新用户','换一批商家'],PA=[[[.9344,.9302],[.9401,.9343],[.945,.9465],[.9441,.9433],[.9307,.9347]],[[.894,.8971],[.8843,.8909],[.9065,.9143],[.891,.8961],[.8849,.8972]],[[.7307,.8221],[.7947,.7961],[.8863,.8919],[.8592,.8831],[.8448,.8606]]],
+PS=[[[.9334,.9179],[.939,.9184],[.9439,.9313],[.943,.9277],[.9296,.9174]],[[.892,.874],[.882,.8684],[.9036,.8933],[.8885,.8728],[.8827,.8742]],[[.7255,.771],[.7912,.7715],[.8834,.8734],[.8554,.8614],[.8397,.8419]]],
+ET=[['<strong>图网络更差。</strong>平均 0.923 对 0.938。15 次逐一比较，图网络没有一次更高。','<strong>图网络更差。</strong>平均 0.877 对 0.890。15 次逐一比较，图网络没有一次更高。','<strong>分不出高低。</strong>平均 0.824 对 0.819。15 次逐一比较，图网络有 8 次更高，主要靠第 1 次切分。'],
+['<strong>打平。</strong>平均 0.938 对 0.939，5 次里图网络有 2 次更高。用户虽然没见过，商家大多见过，LightGBM 已经够用。','<strong>图网络略高。</strong>平均 0.899 对 0.892，5 次都高一点，差距很小。这里看不看关系差别也不大，LightGBM 不看关系也有 0.890。','<strong>图网络更高，但优势有大有小。</strong>平均 0.851 对 0.823，差距从 0.001 到 0.091，去掉第 1 次以后平均只高 0.012。两种做法的成绩都比熟悉的商家上低，平时的高分可能有一部分来自认识这些商家。']];let em=0;let en=0;
+const btn=(id,i)=>$(id).querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-pressed',i==j);b.style.cssText=i==j?'background:#16202a;color:#fff;border-color:#16202a':''});
+function pair(){btn('eb',en);const s=$('pair'),W=s.clientWidth,L=62,R=14,a=.72,b=.96,x=v=>L+(v-a)/(b-a)*(W-L-R),rh=38;let h=`<circle cx="${L+7}" cy="8" r="6" fill="${MC[1]}"/>`+T(L+20,13,'LightGBM 看关系',{z:13.5})+`<circle cx="${L+147}" cy="8" r="6" fill="${MC[2]}"/>`+T(L+160,13,'图网络',{z:13.5});const e=48+5*rh-16;
+ for(const v of[.75,.8,.85,.9,.95])h+=`<line x1="${x(v)}" x2="${x(v)}" y1="30" y2="${e}" stroke="#e6e9eb"/>`+T(x(v),e+18,v.toFixed(2),{a:'middle',z:13,c:MU});
+ (em?PA:PS)[en].forEach(([p,q],i)=>{const y=48+i*rh;h+=T(0,y+5,'第 '+(i+1)+' 次')+`<line x1="${x(p)}" x2="${x(q)}" y1="${y}" y2="${y}" stroke="${GR}" stroke-width="3"/><circle cx="${x(p)}" cy="${y}" r="7" fill="${MC[1]}" fill-opacity=".88"/><circle cx="${x(q)}" cy="${y}" r="7" fill="${MC[2]}" fill-opacity=".88"/>`});
+ s.setAttribute('height',e+24);s.setAttribute('viewBox',`0 0 ${W} ${e+24}`);s.innerHTML=h;$('es').innerHTML=ET[em][en];$('ec').textContent='AP，每行是一次切分。'+(em?'每个点是 3 个模型合起来的成绩。':'每个点是 3 个模型各自成绩的平均。');$('em').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i==em))}
+$('em').innerHTML='<button data-i="0">单个模型</button><button data-i="1">三个合起来</button>';$('em').onclick=e=>{if(e.target.dataset.i){em=+e.target.dataset.i;pair()}};
+$('eb').innerHTML=EN.map((z,i)=>`<button data-i="${i}">${z}</button>`).join('');$('eb').onclick=e=>{if(e.target.dataset.i){en=+e.target.dataset.i;pair()}};V.push(pair);
+
+// 审核量：5 次切分的平均条数。列为 1,2,3,4,5,6,8,10,12,15,20%
+const BR=[1,2,3,4,5,6,8,10,12,15,20],BD=[{"n": 9253.8, "pos": 1335.6, "K": [92.2, 184.6, 277, 369.8, 462.2, 554.8, 740, 925, 1110, 1387.6, 1850.4], "hit": [[92, 184.4, 275, 364.6, 453.6, 542.6, 710.2, 852, 975.4, 1100.2, 1206.2], [92.2, 184.6, 276.6, 369, 460.2, 551.6, 728.6, 897.4, 1045, 1183.4, 1261.4], [91.8, 183.8, 275.6, 367.4, 458.8, 549.8, 728.6, 900.4, 1045.4, 1188.4, 1264.8]]}, {"n": 9253.8, "pos": 1335.6, "K": [92.2, 184.6, 277, 369.8, 462.2, 554.8, 740, 925, 1110, 1387.6, 1850.4], "hit": [[92, 184.4, 275, 364.6, 453.6, 542.6, 710.2, 852, 975.4, 1100.2, 1206.2], [92.2, 184, 275.2, 366.6, 457, 546, 713.8, 860.8, 983, 1101.2, 1200], [92.2, 183.8, 276.2, 368, 458.2, 548.6, 716, 868.4, 985.2, 1109.2, 1214]]}, {"n": 8144.4, "pos": 1141.8, "K": [81.2, 162.4, 243.8, 325.4, 406.8, 488, 651.2, 814, 977, 1221, 1628.6], "hit": [[80.2, 155, 229, 299.4, 364.4, 431.8, 552.8, 661.2, 748.8, 856.2, 960.8], [80, 158, 231.6, 304, 375.6, 441.6, 576, 686.8, 781.4, 895.4, 1003], [81, 160.8, 238.2, 314.6, 389, 461, 593, 708, 807.4, 912.4, 1017]]}];let be=0;
+function bud(){const i=+$('bq').value,d=BD[be],H0=d.hit,k=d.K[i],v=H0.map(r=>r[i]),z=be==1?'新用户':'';btn('bb',be);$('bn').textContent=BR[i]+'%，约 '+nf(k)+' 条';$('bq').setAttribute('aria-valuetext',BR[i]+'%');
+ const s=$('bud'),W=s.clientWidth,L=W<520?0:132,R=W<520?4:4,rh=W<520?62:46,w=W-L-R,X=q=>q/k*w;let h='';MN.forEach((m,j)=>{const y=j*rh+(L?6:24),b=X(v[j]);h+=T(0,L?y+21:y-6,m,{c:INK})+`<rect x="${L}" y="${y}" width="${w}" height="30" fill="#e9ecee"/><rect x="${L}" y="${y}" width="${b}" height="30" fill="${MC[j]}"/>`+T(L+10,y+21,nf(v[j])+' 条异常',{c:j==1?'#fff':INK,b:1})+(w-b>74?T(L+w-8,y+21,nf(k-v[j])+' 条正常',{a:'end',z:13}):'')});
+ s.setAttribute('height',3*rh);s.setAttribute('viewBox',`0 0 ${W} ${3*rh}`);s.innerHTML=h;
+ const g1=v[1]-v[0],g2=v[2]-v[0],sg=g=>Math.round(g)>0?`多找到 ${nf(g)} 条`:Math.round(g)<0?`少找到 ${nf(-g)} 条`:'找到的一样多';
+ $('bs').innerHTML=`${EN[be]}，考试里平均有 ${nf(d.n)} 条评论，其中 ${nf(d.pos)} 条异常。和不看关系相比，LightGBM 看关系${sg(g1)}，图网络${sg(g2)}。`+(Math.max(Math.abs(g1),Math.abs(g2))<4?'<strong>差别很小，这时不必费力去算关系。</strong>':'');
+ const c=$('gain'),CW=c.clientWidth,CH=210,cl=40,x=r=>cl+r/20*(CW-cl-20),M=60,m0=-12,y=q=>CH-30-(q-m0)/(M-m0+28)*(CH-44);h='';for(const q of[0,20,40,60,80])h+=`<line x1="${cl}" x2="${CW-8}" y1="${y(q)}" y2="${y(q)}" stroke="${q?'#e6e9eb':'#9aa5ac'}"/>`+T(cl-8,y(q)+5,q,{a:'end',z:13,c:MU});
+ h+=`<line x1="${x(BR[i])}" x2="${x(BR[i])}" y1="0" y2="${CH-30}" stroke="${INK}" stroke-dasharray="4 3"/>`;[1,2].forEach(j=>{const P=BR.map((r,q)=>[x(r),y(H0[j][q]-H0[0][q])]);h+=`<polyline points="${P.map(p=>p.map(t=>t.toFixed(1)).join()).join(' ')}" fill="none" stroke="${MC[j]}" stroke-width="3"/><circle cx="${P[i][0]}" cy="${P[i][1]}" r="6" fill="${MC[j]}" stroke="#fff" stroke-width="2"/>`});
+ for(const r of[1,5,10,15,20])h+=T(x(r),CH-8,r+'%',{a:'middle',z:13,c:MU});c.setAttribute('height',CH);c.setAttribute('viewBox',`0 0 ${CW} ${CH}`);c.innerHTML=h;
+ $('gc').innerHTML=`横轴是审核的比例，纵轴是比不看关系多找到几条异常评论。<span style="color:${MC[1]};font-weight:650">绿线</span>是 LightGBM 看关系，<span style="color:#8a5d0e;font-weight:650">橙线</span>是图网络。`}
+$('bb').innerHTML=EN.map((z,i)=>`<button data-i="${i}">${z}</button>`).join('');$('bb').onclick=e=>{if(e.target.dataset.i){be=+e.target.dataset.i;bud()}};$('bq').oninput=bud;V.push(bud);
+const all=()=>{V.forEach(f=>f())};all();let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=lw){lw=innerWidth;all()}});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+e.target.id))}),{rootMargin:'-15% 0px -75% 0px'});document.querySelectorAll('section').forEach(s=>io.observe(s));
+}
+</script>
+</body>
+</html>
