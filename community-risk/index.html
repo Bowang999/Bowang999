@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>社区异常评论识别</title>
-<meta name="claude:search" content="社区异常评论识别项目的作品集网页。读者可以看三条真实评论和它们的相关评论，拖动审核比例，比较不看关系、LightGBM 看关系、图神经网络三种做法各把它排在第几；还能切换三种考试和审核量。白底，内容包括数据、关系的作用、模型比较、审核量和不足。">
+<meta name="claude:search" content="社区异常评论识别项目的作品集网页。读者可以看三条真实评论和它们的相关评论，拖动审核比例，比较不看关系、LightGBM 看关系、图神经网络、两者融合四种做法各把它排在第几；还能切换三种考试和审核量。白底，内容包括数据、关系的作用、模型比较、审核量和不足。">
 <style>
 :root{--ink:#16202a;--body:#3b4650;--mute:#6b7680;--line:#dde1e4;--soft:#f4f5f5;--pass:#d3dade;--rev:#f2b632;--blk:#c9402f;--deep:#4f5a1e;--gray:#b4bdc3}
 *{box-sizing:border-box;min-width:0}
@@ -41,7 +41,7 @@ input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:
 <header class="w head">
 <h1>社区异常评论识别</h1>
 <div class="intro"><p>刷出来的评论往往语气正常，单看一条很难发现。我用 4.6 万条 Yelp 评论研究一件事：除了看这条评论本身，再看看它和哪些评论有关系，能不能找得更准。</p>
-<p>关系有三种：同一个用户写的、给同一商家打了同样星级的、同一个月评论同一商家的。加入关系以后，人工审核最可疑的 10%，找到的异常评论平均从 852 条增加到 897 条。</p></div>
+<p>关系有三种：同一个用户写的、给同一商家打了同样星级的、同一个月评论同一商家的。我把 LightGBM 和图神经网络合起来用。人工审核最可疑的 10%，找到的异常评论平均从 852 条增加到 909 条，每审 1,000 条里白审的正常评论从 79 条降到 17 条。</p></div>
 <div class="tool">
 <div>
 <p class="t" style="margin:0 0 12px">看了有关系的评论，它的名次会变</p>
@@ -52,14 +52,14 @@ input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:
 </div>
 <div class="ctl">
 <label for="cut">人工审核最可疑的<output id="oc"></output><input id="cut" type="range" min="1" max="20" value="10"></label>
-<p class="cap" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">三种做法把它排在第几？考试里共有 9,200 条评论，排得越前越可疑。刻度不均匀，前面的名次放大了。每种做法都是 3 个模型合起来</p>
-<svg id="rank" role="img" aria-label="三种做法给这条评论的名次" style="margin-top:8px"></svg>
+<p class="cap" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">四种做法把它排在第几？考试里共有 9,200 条评论，排得越前越可疑。刻度不均匀，前面的名次放大了。每种模型都训练 3 遍取平均</p>
+<svg id="rank" role="img" aria-label="四种做法给这条评论的名次" style="margin-top:8px"></svg>
 <p class="say" id="say" aria-live="polite"></p>
 </div>
 </div>
 <div class="steps"><h2>这个项目回答了三个问题</h2>
 <a href="#rel"><b>看关系，真的有用吗？</b>有用。整体成绩从 0.890 升到 0.939。把有关系的评论换成随机的，提升几乎全没了。</a>
-<a href="#exam"><b>图神经网络值得用吗？</b>单个图网络多数时候不如 LightGBM。训练三个合起来才能打平，遇到没见过的商家时略高，但不稳定。</a>
+<a href="#exam"><b>图神经网络值得用吗？</b>单独用，赢不了 LightGBM。两个合起来，三种考试都更好：0.939 升到 0.952，遇到没见过的商家时从 0.823 升到 0.864。</a>
 <a href="#budget"><b>什么时候不用看关系？</b>只审最可疑的 1% 时，不看关系也几乎全对。审到 5% 以上，关系才慢慢显出用处。</a></div>
 <section class="flow" id="steps">
 <h2>六步，从评论数据到审核名单</h2>
@@ -141,11 +141,11 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <table class="r"><thead><tr><th>假设考试里的人都是新用户</th><th>AP</th></tr></thead><tbody>
 <tr><td>不看关系</td><td>0.890</td></tr><tr><td>三种关系都看</td><td>0.718</td></tr><tr class="best"><td>去掉“同一用户”，只看另外两种</td><td>0.892</td></tr></tbody></table>
 <p class="cap">LightGBM，5 次切分的平均。</p>
-<p>去掉以后成绩恢复了，但也只和不看关系差不多。所以面对新用户，一定不能直接用看三种关系的模型，用简单的版本就够。</p>
+<p>去掉以后成绩恢复了，但也只和不看关系差不多。所以面对新用户，一定不能直接用看三种关系的模型。想在新用户身上真正提高成绩，要靠<a href="#exam">后面的融合</a>。</p>
 </section>
 
 <section id="exam">
-<h2>图网络要三个合起来，才追得上 LightGBM</h2>
+<h2>图网络单独赢不了，合起来却稳定更好</h2>
 <p>LightGBM 需要我先把关系算成特征。图神经网络（下面简称图网络）可以直接沿着关系读取相关评论，自己决定怎么用。我给两类模型各试了 40 组参数，再用三种考试比较，一种比一种难。</p>
 <table class="st"><thead><tr><th>考试</th><th>怎么考</th><th>像什么情况</th></tr></thead><tbody>
 <tr><td>换一批用户</td><td>考试里的用户没有在训练里出现过</td><td>定期清查已有的评论</td></tr>
@@ -153,25 +153,32 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <tr><td>换一批商家</td><td>考试里的商家没有在训练里出现过</td><td>扩展到新的城市或新店</td></tr></tbody></table>
 <div class="pre" id="eb" role="group" aria-label="选择考试" style="margin-top:28px"></div>
 <div class="seg" id="em" role="group" aria-label="单个模型还是三个合起来" style="margin-top:14px"></div>
-<svg id="pair" role="img" aria-label="每次切分里两种方法的成绩" style="margin-top:14px"></svg>
+<svg id="pair" role="img" aria-label="每次切分里三种方法的成绩" style="margin-top:14px"></svg>
 <p class="cap" id="ec"></p>
-<p id="es" aria-live="polite" style="min-height:7.4em"></p>
-<p>每种模型我都重复训练了 3 遍，把 3 个分数平均起来就是“合起来”。图网络合起来以后涨得多，换一批用户时从 0.923 升到 0.938。LightGBM 几乎不变。</p>
-<h3>开始之前定下的那场比较，图网络没有赢</h3>
-<p>看到结果之前，我规定主要比较的是：给图网络和 LightGBM <strong>完全一样的 230 个特征</strong>，看多出来的关系结构有没有用。结果前两种考试里图网络都更差，换商家时分不出高低。</p>
-<p>能追上 LightGBM 的是另一个版本：只给它 32 个原始特征和相关评论的数量，其余让它自己学。我猜是因为算好的特征和它自己学的重复了，没有单独验证。</p>
+<p id="es" aria-live="polite" style="min-height:5.6em"></p>
+<h3>怎么合</h3>
+<p>两个模型各给评论打一个分，换成同样的尺度，再按比例相加。比例只用选参数的那份数据来定，图网络平均占四到六成。</p>
 <table class="r"><thead><tr><th>5 次切分的平均 AP</th><th>换用户</th><th>新用户</th><th>换商家</th></tr></thead><tbody>
 <tr><td>LightGBM，不看关系</td><td>0.890</td><td>0.890</td><td>0.782</td></tr>
-<tr><td>LightGBM，看关系</td><td><strong>0.939</strong></td><td>0.892</td><td>0.823</td></tr>
-<tr><td>图网络，原始特征</td><td>0.938</td><td><strong>0.899</strong></td><td><strong>0.851</strong></td></tr>
-<tr><td>图网络，同样的 230 个特征</td><td>0.920</td><td>0.864</td><td>0.823</td></tr></tbody></table>
-<p class="cap">都是 3 个模型合起来的成绩。</p>
-<p>所以我选 LightGBM：一个模型就有 0.938，训练快，也容易解释。图网络要训练三个才打平。遇到新商家时它可以当候选，但要先在新数据上确认。</p>
+<tr><td>LightGBM，看关系</td><td>0.939</td><td>0.892</td><td>0.823</td></tr>
+<tr><td>图网络</td><td>0.938</td><td>0.899</td><td>0.851</td></tr>
+<tr class="best"><td>两者融合</td><td>0.952</td><td>0.915</td><td>0.864</td></tr></tbody></table>
+<p class="cap">每种模型都重复训练 3 遍，把分数平均起来。</p>
+<h3>是图网络的功劳，还是随便加一个模型都行？</h3>
+<p>我换了一个看不到关系的普通神经网络，用同样的办法和 LightGBM 合。也有提升，但明显更少。多出来的那部分，应该来自图网络读到的关系。</p>
+<table class="r"><thead><tr><th>比单用 LightGBM 高多少</th><th>换用户</th><th>新用户</th><th>换商家</th></tr></thead><tbody>
+<tr><td>加普通神经网络</td><td>+0.004</td><td>+0.009</td><td>+0.018</td></tr>
+<tr class="best"><td>加图网络</td><td>+0.013</td><td>+0.023</td><td>+0.041</td></tr></tbody></table>
+<p class="cap">加图网络的 95% 区间，依次是 0.011 到 0.015、0.021 到 0.025、0.026 到 0.052，都不含 0。</p>
+<h3>开始之前定下的那场比较，图网络没有赢</h3>
+<p>看到结果之前，我规定主要比较的是：给图网络和 LightGBM <strong>完全一样的 230 个特征</strong>，看多出来的关系结构有没有用。结果前两种考试里图网络都更差，换商家时分不出高低。</p>
+<p>融合用的是另一个版本：只给它 32 个原始特征和相关评论的数量，其余让它自己学。它和 LightGBM 用不同的办法读关系，这可能是合起来更好的原因，我没有单独验证。</p>
+<p>所以最后的方案是两者融合。如果只能维护一个模型，就用 LightGBM，它训练快，也容易解释。</p>
 </section>
 
 <section id="budget">
 <h2>审得太少，看不出关系的用处</h2>
-<p>选一种考试，再拖动审核的比例，看三种做法各找到多少条异常评论。每种做法都是 3 个模型合起来的结果。</p>
+<p>选一种考试，再拖动审核的比例，看四种做法各找到多少条异常评论。每种模型都训练 3 遍，用平均后的分数。</p>
 <div class="pre" id="bb" role="group" aria-label="选择考试"></div>
 <label class="lab" for="bq">审核最可疑的 <strong id="bn"></strong><input id="bq" type="range" min="0" max="10" step="1" value="7"></label>
 <svg id="bud" role="img" aria-label="不同审核量下找到的异常评论" style="margin-top:14px"></svg>
@@ -179,23 +186,24 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <svg id="gain" role="img" aria-label="比不看关系多找到的条数" style="margin-top:22px"></svg>
 <p class="cap" id="gc"></p>
 <h3>多找到的，和原来的不是同一批</h3>
-<p>第一次切分里审前 10%，看关系的 LightGBM 新找到 164 条异常，但原来能找到的里面也丢了 131 条，净增加 33 条。正常评论则少误伤了 33 条。关系不是单纯的加分，它会改变审核员看到谁。</p>
+<p>第一次切分里审前 10%，两者融合新找到 164 条异常，但原来能找到的里面也丢了 116 条，净增加 48 条。正常评论则少误伤了 48 条。关系不是单纯的加分，它会改变审核员看到谁。</p>
 </section>
 
 <section id="fail">
 <h2>试过但没用上的方法</h2>
 <table class="st"><thead><tr><th>方法</th><th>想法</th><th>结果</th></tr></thead><tbody>
-<tr><td>两种模型合并</td><td>LightGBM 和图网络各有所长</td><td>换用户时 AP 只多 0.002；换商家时不如三个图网络合起来</td></tr>
+<tr><td>给图网络同样的 230 个特征</td><td>信息更多，应该更准</td><td>单独用更差，AP 0.920；和 LightGBM 融合，换用户时也只多 0.002</td></tr>
 <tr><td>普通神经网络</td><td>不用关系结构，只换一种模型</td><td>AP 0.846，看关系的版本 0.914，都不如 LightGBM</td></tr>
 <tr><td>同一个月的关系</td><td>集中出现的评论更可疑</td><td>去掉它，LightGBM 的 AP 反而从 0.939 升到 0.946，5 次切分都更高</td></tr>
 <tr><td>逻辑回归</td><td>最简单、最好解释</td><td>AP 只有 0.412</td></tr></tbody></table>
-<p class="cap">同一个月的关系仍然留在最终模型里，因为三种关系是一开始就定好的，我没有看完结果再改。</p>
+<p class="cap">同一个月的关系仍然留在模型里，因为三种关系是一开始就定好的，我没有看完结果再改。</p>
 </section>
 
 <section id="limit">
 <h2>还有哪些不足</h2>
 <p><strong>答案不是真相。</strong>“异常”是指被 Yelp 过滤，模型学到的是 Yelp 会过滤什么。只写过一条评论的人，被过滤的比例高达 24.7%，其中很可能有冤枉的，模型会跟着学。</p>
-<p><strong>图网络的优势不牢靠。</strong>它要三个合起来才行。换商家的五次考试里，最多比 LightGBM 高 0.091，最少只高 0.001，去掉最高的那次，平均只高 0.012。商家是我根据评论之间的关系推断的，一共 209 组，大小差别很大，考试里也还有一部分在训练中出现过的用户。</p>
+<p><strong>融合是后来加的检验。</strong>我先看到图网络的成绩，才想到把它和 LightGBM 合起来。规则写在计算之前，也只算了一次，但测试数据以前看过，不算全新的考试。换商家时，第 1 次切分里融合还不如单用图网络。</p>
+<p><strong>换商家的结果起伏较大。</strong>商家是我根据评论之间的关系推断的，一共 209 组，大小差别很大，考试里也还有一部分在训练中出现过的用户。</p>
 <p><strong>没有时间顺序。</strong>数据里没有日期，没法模拟“评论刚发出来时”的情况。那时相关的评论还很少，效果应该会差一些。</p>
 <p><strong>五次切分来自同一份数据。</strong>它们能说明换一种切法结果稳不稳，不能代替换一份新数据。</p>
 <p><strong>模型只负责排队。</strong>它不能证明谁在刷评论，处理之前仍然需要人看。</p>
@@ -217,8 +225,8 @@ function bars(id,D,f,o={}){const s=$(id),W=s.clientWidth,rh=o.rh||34,L=Math.min(
  D.forEach((d,i)=>{const y=i*rh,w=(W-L-R)*d[1]/m;h+=T(0,y+21,d[0],{c:d[2]?INK:'#3b4650',b:d[2]})+`<rect x="${L}" y="${y+6}" width="${Math.max(1,w)}" height="${rh-14}" fill="${d[3]||(d[2]?DEEP:GR)}"/>`+T(L+w+7,y+21,f(d[1]),{c:INK,b:d[2]})});
  s.setAttribute('height',D.length*rh);s.setAttribute('viewBox',`0 0 ${W} ${D.length*rh}`);s.innerHTML=h}
 // 例子：名次来自第一次切分（换一批用户）
-const EX=[{b:'找到了',t:'看关系，找到了漏掉的异常',r:[2505,201,318],y:1,g:[[0,0],[21,15],[28,3]]},{b:'还了清白',t:'看关系，少冤枉一条正常评论',r:[705,1946,6552],y:0,g:[[2,0],[36,10],[4,0]]},{b:'反而漏了',t:'看关系，反而漏了一条异常',r:[542,1712,2069],y:1,g:[[1,1],[54,8],[33,4]]}];
-const MN=['不看关系','LightGBM 看关系','图网络'],MC=[GR,DEEP,'#c98a1b'],RED='#c9402f',N=9200;let ex=0,cut=10;
+const EX=[{b:'找到了',t:'看关系，找到了漏掉的异常',r:[2505,201,318,192],y:1,g:[[0,0],[21,15],[28,3]]},{b:'还了清白',t:'看关系，少冤枉一条正常评论',r:[705,1946,6552,2980],y:0,g:[[2,0],[36,10],[4,0]]},{b:'反而漏了',t:'看关系，反而漏了一条异常',r:[542,1712,2069,1823],y:1,g:[[1,1],[54,8],[33,4]]}];
+const MN=['不看关系','LightGBM 看关系','图网络','两者融合'],MC=[GR,DEEP,'#c98a1b','#2b6c9e'],RED='#c9402f',N=9200;let ex=0,cut=10;
 $('ex').innerHTML=EX.map((e,i)=>`<button data-i="${i}">${e.b}</button>`).join('');
 function net(){
  const s=$('net'),W=s.clientWidth,n=W<520,H=n?432:430,e=EX[ex],show=$('ans').checked,cx=W/2,cy=n?206:212,G=['同一用户','同商家、同样星级','同商家、同一个月'];
@@ -232,12 +240,12 @@ function net(){
  const f=show?(e.y?RED:'#aab4ba'):INK;c+=`<circle cx="${cx}" cy="${cy}" r="19" fill="${f}" stroke="#fff" stroke-width="4"/>`+T(cx+28,cy+5,show?(e.y?'这条评论：异常':'这条评论：正常'):'这条评论',{c:INK,b:1,z:n?13.5:15});
  s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h+c}
 function rank(){
- const s=$('rank'),W=s.clientWidth,e=EX[ex],k=Math.floor(N*cut/100),x=v=>Math.sqrt(v/N)*(W-2)+1,rh=62,H=3*rh+34;let h=`<rect x="0" y="0" width="${x(k)}" height="${3*rh}" fill="#f0f1e6"/><line x1="${x(k)}" x2="${x(k)}" y1="0" y2="${3*rh}" stroke="${INK}" stroke-dasharray="4 3"/>`;
+ const s=$('rank'),W=s.clientWidth,e=EX[ex],k=Math.floor(N*cut/100),x=v=>Math.sqrt(v/N)*(W-2)+1,rh=56,H=4*rh+34;let h=`<rect x="0" y="0" width="${x(k)}" height="${4*rh}" fill="#f0f1e6"/><line x1="${x(k)}" x2="${x(k)}" y1="0" y2="${4*rh}" stroke="${INK}" stroke-dasharray="4 3"/>`;
  e.r.forEach((r,i)=>{const y=i*rh+42,ok=r<=k,X=x(r);h+=T(6,y-20,MN[i],{z:14,c:INK})+T(W-4,y-20,'第 '+nf(r)+' 名',{a:'end',b:1,c:INK,z:14.5})+`<line x1="1" x2="${W-1}" y1="${y}" y2="${y}" stroke="#cfd5d9" stroke-width="2"/><circle cx="${X}" cy="${y}" r="8" fill="${MC[i]}" stroke="#fff" stroke-width="2"/>`});
- h+=T(Math.max(2,Math.min(x(k),W-96)),3*rh+20,'审到第 '+nf(k)+' 条',{z:13,c:MU});s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;
+ h+=T(Math.max(2,Math.min(x(k),W-96)),4*rh+20,'审到第 '+nf(k)+' 条',{z:13,c:MU});s.setAttribute('height',H);s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.innerHTML=h;
  $('oc').textContent=cut+'%';$('cut').setAttribute('aria-valuetext',cut+'%');
  const inn=e.r.map(r=>r<=k),L=i=>MN.filter((_,j)=>inn[j]==i).join('、'),a=inn.filter(Boolean).length,w=e.y?'事后看，它确实异常。':'事后看，它是正常评论。';
- $('say').innerHTML=`<strong>${EX[ex].t}。</strong>${w}`+(a==0?'审到这里，三种做法都不会看它，'+(e.y?'漏掉了。':'没有误伤。'):a==3?'审到这里，三种做法都会看它，'+(e.y?'能抓到。':'白花了审核时间。'):`审到这里，${L(true)}会看它，${L(false)}不会。`)}
+ $('say').innerHTML=`<strong>${EX[ex].t}。</strong>${w}`+(a==0?'审到这里，四种做法都不会看它，'+(e.y?'漏掉了。':'没有误伤。'):a==4?'审到这里，四种做法都会看它，'+(e.y?'能抓到。':'白花了审核时间。'):`审到这里，${L(true)}会看它，${L(false)}不会。`)}
 const hero=()=>{$('ex').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i==ex));net();rank()};
 $('ex').onclick=e=>{if(e.target.dataset.i){ex=+e.target.dataset.i;hero()}};$('ans').onchange=net;$('cut').oninput=e=>{cut=+e.target.value;rank()};V.push(hero);
 
@@ -245,9 +253,9 @@ const FL=[
 ['整理关系','三种关系，四万多条评论','刷评论的人常常成批行动，要先知道哪些评论有关系。','从公开数据读出同一用户、同商家同样星级、同商家同一个月三种关系，并检查有没有重复和错误。','45,954 条评论，约 403 万对关系。','48 条相关评论','21 条同商家同样星级，28 条同商家同一个月，有 1 条两种都算。这个用户只写过这一条。','data'],
 ['按用户切分','同一用户只在一份里','同一用户的评论答案几乎一样，混在一起等于考前看过答案。','六成评论训练，两成选参数，两成考试。一个用户只出现在其中一份，换随机顺序切 5 次。','每次约 9,250 条评论用来考试。','分到考试里','它有没有被过滤，排好名次以前不给模型看。','data'],
 ['计算特征','把关系变成数字','LightGBM 看不懂关系，只能看数字。','每种关系算有几条、平均特征是多少、自己和平均差多少。','一条评论从 32 个特征变成 230 个。','多了 198 个数字','没有同一用户的评论，那一部分记为缺失。','rel'],
-['训练模型','LightGBM 对图网络','想知道图网络值不值得用，两边要同样认真地调。','六种做法各试 40 组参数，只用第一次切分的选参数那一份来挑。','240 组参数，全部训练到不再进步为止。','从第 2,505 升到第 201','第一个是不看关系的名次，第二个是 LightGBM 看关系以后的名次。图网络排第 318。','rel'],
-['三种考试','一种比一种难','只在熟悉的情况下考，看不出换个环境还行不行。','分别考没见过的用户、新用户、没见过的商家，每种 5 次，每次重复训练 3 遍。','单个图网络多数时候不如 LightGBM，三个合起来才追上。','参加第一种考试','它的用户没有在训练里出现过，不过商家出现过。','exam'],
-['排审核名单','从最可疑的开始看','审核员看不完所有评论。','按可疑程度排队，比较审前 1% 到前 20% 时各能找到多少。','只审 1% 不用看关系，审 10% 平均能多找到 45 条。','审前 3% 就能看到它','不看关系的话，要审到前 28% 才轮到它。事后看，它确实被过滤了。','budget']];
+['训练模型','LightGBM 和图网络','两种模型读关系的办法不同，都要认真地调，才知道各自行不行。','六种做法各试 40 组参数，只用第一次切分的选参数那一份来挑。','240 组参数，全部训练到不再进步为止。','从第 2,505 升到第 201','第一个是不看关系的名次，第二个是 LightGBM 看关系以后的名次。图网络排第 318，两者融合排第 192。','exam'],
+['融合与考试','三种考试，一种比一种难','想知道两个模型能不能互补，也想知道换个环境还行不行。','把两个模型的分数按比例相加，分别考没见过的用户、新用户、没见过的商家，每种 5 次。','图网络单独赢不了 LightGBM，融合以后三种考试都更好，每次切分都是这样。','参加第一种考试','它的用户没有在训练里出现过，不过商家出现过。','exam'],
+['排审核名单','从最可疑的开始看','审核员看不完所有评论。','按可疑程度排队，比较审前 1% 到前 20% 时各能找到多少。','只审 1% 不用看关系，审 10% 平均能多找到 57 条。','审前 3% 就能看到它','不看关系的话，要审到前 28% 才轮到它。事后看，它确实被过滤了。','budget']];
 {const box=$('fl'),pn=document.createElement('div');pn.className='fp';pn.id='fp';pn.setAttribute('aria-live','polite');
  box.innerHTML=FL.map((d,i)=>`<button class="s" data-i="${i}" aria-controls="fp"><b>${i+1} ${d[0]}</b><small>${d[1]}</small></button>`).join('');const B=[...box.children];
  const show=(i,mv)=>{const d=FL[i];B.forEach((b,j)=>b.setAttribute('aria-expanded',j==i));pn.innerHTML=`<dl><dt>为什么做</dt><dd>${d[2]}</dd><dt>怎么做</dt><dd>${d[3]}</dd><dt>得到什么</dt><dd><strong>${d[4]}</strong></dd></dl><aside><p>这条评论</p><p class="v">${d[5]}</p><p>${d[6]}</p></aside><div class="go"><a href="#${d[7]}">看详细内容</a>${i<5?`<button type="button" data-n="${i+1}">下一步：${FL[i+1][0]}</button>`:''}</div>`;B[i].after(pn);if(mv&&innerWidth<=860)B[i].scrollIntoView({block:'start'})};
@@ -262,27 +270,28 @@ V.push(()=>bars('abl',[['三种关系都看',.9389,1],['只看有几条',.9164],
 // 三种考试：每次切分的两个点
 const EN=['换一批用户','全是新用户','换一批商家'],PA=[[[.9344,.9302],[.9401,.9343],[.945,.9465],[.9441,.9433],[.9307,.9347]],[[.894,.8971],[.8843,.8909],[.9065,.9143],[.891,.8961],[.8849,.8972]],[[.7307,.8221],[.7947,.7961],[.8863,.8919],[.8592,.8831],[.8448,.8606]]],
 PS=[[[.9334,.9179],[.939,.9184],[.9439,.9313],[.943,.9277],[.9296,.9174]],[[.892,.874],[.882,.8684],[.9036,.8933],[.8885,.8728],[.8827,.8742]],[[.7255,.771],[.7912,.7715],[.8834,.8734],[.8554,.8614],[.8397,.8419]]],
-ET=[['<strong>图网络更差。</strong>平均 0.923 对 0.938。15 次逐一比较，图网络没有一次更高。','<strong>图网络更差。</strong>平均 0.877 对 0.890。15 次逐一比较，图网络没有一次更高。','<strong>分不出高低。</strong>平均 0.824 对 0.819。15 次逐一比较，图网络有 8 次更高，主要靠第 1 次切分。'],
-['<strong>打平。</strong>平均 0.938 对 0.939，5 次里图网络有 2 次更高。用户虽然没见过，商家大多见过，LightGBM 已经够用。','<strong>图网络略高。</strong>平均 0.899 对 0.892，5 次都高一点，差距很小。这里看不看关系差别也不大，LightGBM 不看关系也有 0.890。','<strong>图网络更高，但优势有大有小。</strong>平均 0.851 对 0.823，差距从 0.001 到 0.091，去掉第 1 次以后平均只高 0.012。两种做法的成绩都比熟悉的商家上低，平时的高分可能有一部分来自认识这些商家。']];let em=0;let en=0;
+F1=[[.9453,.9476,.9562,.9532,.943],[.9082,.9007,.9248,.9078,.9032],[.7827,.8166,.9099,.8946,.8723]],F3=[[.9482,.9504,.959,.9552,.9465],[.9138,.907,.931,.9141,.9098],[.8031,.8256,.9146,.9021,.8761]],
+ET=[['<strong>融合每次都最好。</strong>平均 0.949。单独比，图网络 0.923，不如 LightGBM 的 0.938，15 次里没有一次更高。','<strong>融合每次都最好。</strong>平均 0.906。单独比，图网络 0.877，不如 LightGBM 的 0.890，15 次里没有一次更高。','<strong>融合每次都最好。</strong>平均 0.855。单独比，图网络 0.824，LightGBM 0.819，分不出高低。'],
+['<strong>融合每次都最好。</strong>平均 0.952。训练三遍取平均以后，图网络追上了 LightGBM，0.938 对 0.939。','<strong>融合每次都最好。</strong>平均 0.915。LightGBM 看不看关系都只有 0.89，加上图网络才真正有提升。','<strong>融合每次都比 LightGBM 好。</strong>平均 0.864 对 0.823。第 1 次切分里，单用图网络更高。这种考试里大家的成绩都更低，平时的高分可能有一部分来自认识这些商家。']];let em=0;let en=0;
 const btn=(id,i)=>$(id).querySelectorAll('button').forEach((b,j)=>{b.setAttribute('aria-pressed',i==j);b.style.cssText=i==j?'background:#16202a;color:#fff;border-color:#16202a':''});
-function pair(){btn('eb',en);const s=$('pair'),W=s.clientWidth,L=62,R=14,a=.72,b=.96,x=v=>L+(v-a)/(b-a)*(W-L-R),rh=38;let h=`<circle cx="${L+7}" cy="8" r="6" fill="${MC[1]}"/>`+T(L+20,13,'LightGBM 看关系',{z:13.5})+`<circle cx="${L+147}" cy="8" r="6" fill="${MC[2]}"/>`+T(L+160,13,'图网络',{z:13.5});const e=48+5*rh-16;
+function pair(){btn('eb',en);const s=$('pair'),W=s.clientWidth,L=62,R=14,a=.72,b=.96,x=v=>L+(v-a)/(b-a)*(W-L-R),rh=38;let h=`<circle cx="${L+7}" cy="8" r="6" fill="${MC[1]}"/>`+T(L+20,13,'LightGBM 看关系',{z:13.5})+`<circle cx="${L+147}" cy="8" r="6" fill="${MC[2]}"/>`+T(L+160,13,'图网络',{z:13.5})+`<circle cx="${L+223}" cy="8" r="6" fill="${MC[3]}"/>`+T(L+236,13,'融合',{z:13.5});const e=48+5*rh-16;
  for(const v of[.75,.8,.85,.9,.95])h+=`<line x1="${x(v)}" x2="${x(v)}" y1="30" y2="${e}" stroke="#e6e9eb"/>`+T(x(v),e+18,v.toFixed(2),{a:'middle',z:13,c:MU});
- (em?PA:PS)[en].forEach(([p,q],i)=>{const y=48+i*rh;h+=T(0,y+5,'第 '+(i+1)+' 次')+`<line x1="${x(p)}" x2="${x(q)}" y1="${y}" y2="${y}" stroke="${GR}" stroke-width="3"/><circle cx="${x(p)}" cy="${y}" r="7" fill="${MC[1]}" fill-opacity=".88"/><circle cx="${x(q)}" cy="${y}" r="7" fill="${MC[2]}" fill-opacity=".88"/>`});
- s.setAttribute('height',e+24);s.setAttribute('viewBox',`0 0 ${W} ${e+24}`);s.innerHTML=h;$('es').innerHTML=ET[em][en];$('ec').textContent='AP，每行是一次切分。'+(em?'每个点是 3 个模型合起来的成绩。':'每个点是 3 个模型各自成绩的平均。');$('em').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i==em))}
-$('em').innerHTML='<button data-i="0">单个模型</button><button data-i="1">三个合起来</button>';$('em').onclick=e=>{if(e.target.dataset.i){em=+e.target.dataset.i;pair()}};
+ (em?PA:PS)[en].forEach(([p,q],i)=>{const y=48+i*rh,g=(em?F3:F1)[en][i],lo=Math.min(p,q,g),hi=Math.max(p,q,g);h+=T(0,y+5,'第 '+(i+1)+' 次')+`<line x1="${x(lo)}" x2="${x(hi)}" y1="${y}" y2="${y}" stroke="${GR}" stroke-width="3"/><circle cx="${x(p)}" cy="${y}" r="7" fill="${MC[1]}" fill-opacity=".88"/><circle cx="${x(q)}" cy="${y}" r="7" fill="${MC[2]}" fill-opacity=".88"/><circle cx="${x(g)}" cy="${y}" r="7" fill="${MC[3]}" fill-opacity=".9"/>`});
+ s.setAttribute('height',e+24);s.setAttribute('viewBox',`0 0 ${W} ${e+24}`);s.innerHTML=h;$('es').innerHTML=ET[em][en];$('ec').textContent='AP，每行是一次切分。'+(em?'每种模型训练 3 遍，用平均后的分数。':'每种模型只用训练一遍的版本，画的是 3 遍成绩的平均。');$('em').querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i==em))}
+$('em').innerHTML='<button data-i="0">只训练一遍</button><button data-i="1">训练三遍取平均</button>';$('em').onclick=e=>{if(e.target.dataset.i){em=+e.target.dataset.i;pair()}};
 $('eb').innerHTML=EN.map((z,i)=>`<button data-i="${i}">${z}</button>`).join('');$('eb').onclick=e=>{if(e.target.dataset.i){en=+e.target.dataset.i;pair()}};V.push(pair);
 
 // 审核量：5 次切分的平均条数。列为 1,2,3,4,5,6,8,10,12,15,20%
-const BR=[1,2,3,4,5,6,8,10,12,15,20],BD=[{"n": 9253.8, "pos": 1335.6, "K": [92.2, 184.6, 277, 369.8, 462.2, 554.8, 740, 925, 1110, 1387.6, 1850.4], "hit": [[92, 184.4, 275, 364.6, 453.6, 542.6, 710.2, 852, 975.4, 1100.2, 1206.2], [92.2, 184.6, 276.6, 369, 460.2, 551.6, 728.6, 897.4, 1045, 1183.4, 1261.4], [91.8, 183.8, 275.6, 367.4, 458.8, 549.8, 728.6, 900.4, 1045.4, 1188.4, 1264.8]]}, {"n": 9253.8, "pos": 1335.6, "K": [92.2, 184.6, 277, 369.8, 462.2, 554.8, 740, 925, 1110, 1387.6, 1850.4], "hit": [[92, 184.4, 275, 364.6, 453.6, 542.6, 710.2, 852, 975.4, 1100.2, 1206.2], [92.2, 184, 275.2, 366.6, 457, 546, 713.8, 860.8, 983, 1101.2, 1200], [92.2, 183.8, 276.2, 368, 458.2, 548.6, 716, 868.4, 985.2, 1109.2, 1214]]}, {"n": 8144.4, "pos": 1141.8, "K": [81.2, 162.4, 243.8, 325.4, 406.8, 488, 651.2, 814, 977, 1221, 1628.6], "hit": [[80.2, 155, 229, 299.4, 364.4, 431.8, 552.8, 661.2, 748.8, 856.2, 960.8], [80, 158, 231.6, 304, 375.6, 441.6, 576, 686.8, 781.4, 895.4, 1003], [81, 160.8, 238.2, 314.6, 389, 461, 593, 708, 807.4, 912.4, 1017]]}];let be=0;
+const BR=[1,2,3,4,5,6,8,10,12,15,20],BD=[{"n": 9253.8, "pos": 1335.6, "K": [92.2, 184.6, 277, 369.8, 462.2, 554.8, 740, 925, 1110, 1387.6, 1850.4], "hit": [[92, 184.4, 275, 364.6, 453.6, 542.6, 710.2, 852, 975.4, 1100.2, 1206.2], [92.2, 184.6, 276.6, 369, 460.2, 551.6, 728.6, 897.4, 1045, 1183.4, 1261.4], [91.8, 183.8, 275.6, 367.4, 458.8, 549.8, 728.6, 900.4, 1045.4, 1188.4, 1264.8], [92.2, 184.6, 277.0, 368.8, 460.6, 552.2, 734.4, 908.8, 1063.0, 1208.6, 1276.2]]}, {"n": 9253.8, "pos": 1335.6, "K": [92.2, 184.6, 277, 369.8, 462.2, 554.8, 740, 925, 1110, 1387.6, 1850.4], "hit": [[92, 184.4, 275, 364.6, 453.6, 542.6, 710.2, 852, 975.4, 1100.2, 1206.2], [92.2, 184, 275.2, 366.6, 457, 546, 713.8, 860.8, 983, 1101.2, 1200], [92.2, 183.8, 276.2, 368, 458.2, 548.6, 716, 868.4, 985.2, 1109.2, 1214], [92.2, 184.4, 276.4, 367.8, 459.8, 549.2, 722.4, 881.4, 1011.0, 1134.8, 1231.6]]}, {"n": 8144.4, "pos": 1141.8, "K": [81.2, 162.4, 243.8, 325.4, 406.8, 488, 651.2, 814, 977, 1221, 1628.6], "hit": [[80.2, 155, 229, 299.4, 364.4, 431.8, 552.8, 661.2, 748.8, 856.2, 960.8], [80, 158, 231.6, 304, 375.6, 441.6, 576, 686.8, 781.4, 895.4, 1003], [81, 160.8, 238.2, 314.6, 389, 461, 593, 708, 807.4, 912.4, 1017], [80.8, 161.4, 240.2, 315.6, 388.6, 460.0, 592.6, 713.8, 818.2, 930.8, 1037.0]]}];let be=0;
 function bud(){const i=+$('bq').value,d=BD[be],H0=d.hit,k=d.K[i],v=H0.map(r=>r[i]),z=be==1?'新用户':'';btn('bb',be);$('bn').textContent=BR[i]+'%，约 '+nf(k)+' 条';$('bq').setAttribute('aria-valuetext',BR[i]+'%');
- const s=$('bud'),W=s.clientWidth,L=W<520?0:132,R=W<520?4:4,rh=W<520?62:46,w=W-L-R,X=q=>q/k*w;let h='';MN.forEach((m,j)=>{const y=j*rh+(L?6:24),b=X(v[j]);h+=T(0,L?y+21:y-6,m,{c:INK})+`<rect x="${L}" y="${y}" width="${w}" height="30" fill="#e9ecee"/><rect x="${L}" y="${y}" width="${b}" height="30" fill="${MC[j]}"/>`+T(L+10,y+21,nf(v[j])+' 条异常',{c:j==1?'#fff':INK,b:1})+(w-b>74?T(L+w-8,y+21,nf(k-v[j])+' 条正常',{a:'end',z:13}):'')});
- s.setAttribute('height',3*rh);s.setAttribute('viewBox',`0 0 ${W} ${3*rh}`);s.innerHTML=h;
- const g1=v[1]-v[0],g2=v[2]-v[0],sg=g=>Math.round(g)>0?`多找到 ${nf(g)} 条`:Math.round(g)<0?`少找到 ${nf(-g)} 条`:'找到的一样多';
- $('bs').innerHTML=`${EN[be]}，考试里平均有 ${nf(d.n)} 条评论，其中 ${nf(d.pos)} 条异常。和不看关系相比，LightGBM 看关系${sg(g1)}，图网络${sg(g2)}。`+(Math.max(Math.abs(g1),Math.abs(g2))<4?'<strong>差别很小，这时不必费力去算关系。</strong>':'');
- const c=$('gain'),CW=c.clientWidth,CH=210,cl=40,x=r=>cl+r/20*(CW-cl-20),M=60,m0=-12,y=q=>CH-30-(q-m0)/(M-m0+28)*(CH-44);h='';for(const q of[0,20,40,60,80])h+=`<line x1="${cl}" x2="${CW-8}" y1="${y(q)}" y2="${y(q)}" stroke="${q?'#e6e9eb':'#9aa5ac'}"/>`+T(cl-8,y(q)+5,q,{a:'end',z:13,c:MU});
- h+=`<line x1="${x(BR[i])}" x2="${x(BR[i])}" y1="0" y2="${CH-30}" stroke="${INK}" stroke-dasharray="4 3"/>`;[1,2].forEach(j=>{const P=BR.map((r,q)=>[x(r),y(H0[j][q]-H0[0][q])]);h+=`<polyline points="${P.map(p=>p.map(t=>t.toFixed(1)).join()).join(' ')}" fill="none" stroke="${MC[j]}" stroke-width="3"/><circle cx="${P[i][0]}" cy="${P[i][1]}" r="6" fill="${MC[j]}" stroke="#fff" stroke-width="2"/>`});
+ const s=$('bud'),W=s.clientWidth,L=W<520?0:132,R=W<520?4:4,rh=W<520?62:46,w=W-L-R,X=q=>q/k*w;let h='';MN.forEach((m,j)=>{const y=j*rh+(L?6:24),b=X(v[j]);h+=T(0,L?y+21:y-6,m,{c:INK})+`<rect x="${L}" y="${y}" width="${w}" height="30" fill="#e9ecee"/><rect x="${L}" y="${y}" width="${b}" height="30" fill="${MC[j]}"/>`+T(L+10,y+21,nf(v[j])+' 条异常',{c:j%2?'#fff':INK,b:1})+(w-b>74?T(L+w-8,y+21,nf(k-v[j])+' 条正常',{a:'end',z:13}):'')});
+ s.setAttribute('height',4*rh);s.setAttribute('viewBox',`0 0 ${W} ${4*rh}`);s.innerHTML=h;
+ const g1=v[1]-v[0],g2=v[2]-v[0],g3=v[3]-v[0],sg=g=>Math.round(g)>0?`多找到 ${nf(g)} 条`:Math.round(g)<0?`少找到 ${nf(-g)} 条`:'找到的一样多';
+ $('bs').innerHTML=`${EN[be]}，考试里平均有 ${nf(d.n)} 条评论，其中 ${nf(d.pos)} 条异常。和不看关系相比，LightGBM 看关系${sg(g1)}，图网络${sg(g2)}，两者融合${sg(g3)}。`+(Math.max(Math.abs(g1),Math.abs(g2),Math.abs(g3))<4?'<strong>差别很小，这时不必费力去算关系。</strong>':'');
+ const c=$('gain'),CW=c.clientWidth,CH=210,cl=40,x=r=>cl+r/20*(CW-cl-20),M=88,m0=-12,y=q=>CH-30-(q-m0)/(M-m0+28)*(CH-44);h='';for(const q of[0,25,50,75,100])h+=`<line x1="${cl}" x2="${CW-8}" y1="${y(q)}" y2="${y(q)}" stroke="${q?'#e6e9eb':'#9aa5ac'}"/>`+T(cl-8,y(q)+5,q,{a:'end',z:13,c:MU});
+ h+=`<line x1="${x(BR[i])}" x2="${x(BR[i])}" y1="0" y2="${CH-30}" stroke="${INK}" stroke-dasharray="4 3"/>`;[1,2,3].forEach(j=>{const P=BR.map((r,q)=>[x(r),y(H0[j][q]-H0[0][q])]);h+=`<polyline points="${P.map(p=>p.map(t=>t.toFixed(1)).join()).join(' ')}" fill="none" stroke="${MC[j]}" stroke-width="3"/><circle cx="${P[i][0]}" cy="${P[i][1]}" r="6" fill="${MC[j]}" stroke="#fff" stroke-width="2"/>`});
  for(const r of[1,5,10,15,20])h+=T(x(r),CH-8,r+'%',{a:'middle',z:13,c:MU});c.setAttribute('height',CH);c.setAttribute('viewBox',`0 0 ${CW} ${CH}`);c.innerHTML=h;
- $('gc').innerHTML=`横轴是审核的比例，纵轴是比不看关系多找到几条异常评论。<span style="color:${MC[1]};font-weight:650">绿线</span>是 LightGBM 看关系，<span style="color:#8a5d0e;font-weight:650">橙线</span>是图网络。`}
+ $('gc').innerHTML=`横轴是审核的比例，纵轴是比不看关系多找到几条异常评论。<span style="color:${MC[1]};font-weight:650">绿线</span>是 LightGBM 看关系，<span style="color:#8a5d0e;font-weight:650">橙线</span>是图网络，<span style="color:${MC[3]};font-weight:650">蓝线</span>是两者融合。`}
 $('bb').innerHTML=EN.map((z,i)=>`<button data-i="${i}">${z}</button>`).join('');$('bb').onclick=e=>{if(e.target.dataset.i){be=+e.target.dataset.i;bud()}};$('bq').oninput=bud;V.push(bud);
 const all=()=>{V.forEach(f=>f())};all();let lw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=lw){lw=innerWidth;all()}});
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.hash=='#'+e.target.id))}),{rootMargin:'-15% 0px -75% 0px'});document.querySelectorAll('section').forEach(s=>io.observe(s));
