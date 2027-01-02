@@ -59,7 +59,7 @@ input[type=range]{grid-column:1/-1;width:100%;height:36px;margin:0;accent-color:
 </div>
 <div class="steps"><h2>这个项目回答了三个问题</h2>
 <a href="#rel"><b>看关系，真的有用吗？</b>有用。整体成绩从 0.890 升到 0.939。把有关系的评论换成随机的，提升几乎全没了。</a>
-<a href="#exam"><b>图神经网络值得用吗？</b>单独用，赢不了 LightGBM。两个合起来，三种考试都更好：0.939 升到 0.952，遇到没见过的商家时从 0.823 升到 0.864。</a>
+<a href="#exam"><b>图神经网络值得用吗？</b>单独用，赢不了 LightGBM。两个合起来，三种考试都更好：0.939 升到 0.952，遇到没见过的商家时从 0.823 升到 0.864。换成亚马逊的数据，平均仍更好，但提升小了很多。</a>
 <a href="#budget"><b>什么时候不用看关系？</b>只审最可疑的 1% 时，不看关系也几乎全对。审到 5% 以上，关系才慢慢显出用处。</a></div>
 <section class="flow" id="steps">
 <h2>六步，从评论数据到审核名单</h2>
@@ -174,6 +174,15 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <p>看到结果之前，我规定主要比较的是：给图网络和 LightGBM <strong>完全一样的 230 个特征</strong>，看多出来的关系结构有没有用。结果前两种考试里图网络都更差，换商家时分不出高低。</p>
 <p>融合用的是另一个版本：只给它 32 个原始特征和相关评论的数量，其余让它自己学。它和 LightGBM 用不同的办法读关系，这可能是合起来更好的原因，我没有单独验证。</p>
 <p>所以最后的方案是两者融合。如果只能维护一个模型，就用 LightGBM，它训练快，也容易解释。</p>
+<h3>换一份全新的数据，提升小了很多</h3>
+<p>融合是我看过成绩以后才想到的，所以又找了一份从没用过的数据来检验：亚马逊的 11,944 个用户，其中 821 个可疑。做法和判断标准全部提前定好，只跑一次。</p>
+<table class="r"><thead><tr><th>5 次切分的平均 AP</th><th>普通考试</th><th>只看训练用户</th></tr></thead><tbody>
+<tr><td>LightGBM，不看关系</td><td>0.921</td><td>0.921</td></tr>
+<tr><td>LightGBM，看关系</td><td>0.938</td><td>0.934</td></tr>
+<tr><td>图网络</td><td>0.938</td><td>0.932</td></tr>
+<tr class="best"><td>两者融合</td><td>0.942</td><td>0.940</td></tr></tbody></table>
+<p>平均分还是融合最高，但只多了 0.004 和 0.006，而且 5 次切分里有 1 次反而更低。按提前定的标准，只能说<strong>方向一致，还不能算稳定更好</strong>。</p>
+<p>这份数据里，不看关系就已经有 0.921，留给关系的空间本来就小。所以融合值不值得用，要看数据：单条特征已经很强时，只用 LightGBM 就够了。</p>
 </section>
 
 <section id="budget">
@@ -202,17 +211,17 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <section id="limit">
 <h2>还有哪些不足</h2>
 <p><strong>答案不是真相。</strong>“异常”是指被 Yelp 过滤，模型学到的是 Yelp 会过滤什么。只写过一条评论的人，被过滤的比例高达 24.7%，其中很可能有冤枉的，模型会跟着学。</p>
-<p><strong>融合是后来加的检验。</strong>我先看到图网络的成绩，才想到把它和 LightGBM 合起来。规则写在计算之前，也只算了一次，但测试数据以前看过，不算全新的考试。换商家时，第 1 次切分里融合还不如单用图网络。</p>
+<p><strong>融合的好处还没有完全确认。</strong>我先看到图网络的成绩，才想到把两者合起来，Yelp 的测试数据以前也看过。换成亚马逊的数据以后，平均仍然更好，但不够稳定。</p>
 <p><strong>换商家的结果起伏较大。</strong>商家是我根据评论之间的关系推断的，一共 209 组，大小差别很大，考试里也还有一部分在训练中出现过的用户。</p>
 <p><strong>没有时间顺序。</strong>数据里没有日期，没法模拟“评论刚发出来时”的情况。那时相关的评论还很少，效果应该会差一些。</p>
-<p><strong>五次切分来自同一份数据。</strong>它们能说明换一种切法结果稳不稳，不能代替换一份新数据。</p>
+<p><strong>五次切分来自同一份数据。</strong>它们能说明换一种切法结果稳不稳，不能代替换一份新数据。亚马逊那次就说明，换了数据，提升的幅度会变。</p>
 <p><strong>模型只负责排队。</strong>它不能证明谁在刷评论，处理之前仍然需要人看。</p>
 </section>
 
 <section id="code">
 <h2>代码</h2>
-<p>用 Python 写成，图网络用 PyTorch 实现。<a href="https://github.com/Bowang999/Bowang999/tree/main/community-risk">代码和实验记录在 GitHub</a>。调参和最终考试一共训练了 510 次，在一台 RTX 5060 笔记本上跑了约 28 小时。</p>
-<p class="cap">数据集：YelpChi，Rayana 与 Akoglu 整理（KDD 2015），图版本来自 CARE-GNN（Dou 等，CIKM 2020）。需要自行下载，只用于研究。<br>Bo Wang，University of Cambridge</p>
+<p>用 Python 写成，图网络用 PyTorch 实现。<a href="https://github.com/Bowang999/Bowang999/tree/main/community-risk">代码和实验记录在 GitHub</a>。Yelp 上的调参和最终考试一共训练了 510 次，亚马逊上 280 次，在一台 RTX 5060 笔记本上跑了约 30 小时。</p>
+<p class="cap">数据集：YelpChi，Rayana 与 Akoglu 整理（KDD 2015）；Amazon 用户数据。两份的图版本都来自 CARE-GNN（Dou 等，CIKM 2020）。需要自行下载，只用于研究。<br>Bo Wang，University of Cambridge</p>
 </section>
 </main>
 </div>
