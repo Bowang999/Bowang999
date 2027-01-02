@@ -8,8 +8,8 @@ ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "src")
 
 
 class Ctx:
-    def __init__(self, cfg="configs/content_review/main.json"):
-        self.cfg = json.loads((ROOT / cfg).read_text(encoding="utf-8")); r = self.cfg["run_id"]; self.res, self.cache = ROOT / "results/content_review" / r, ROOT / "cache/content_review" / r
+    def __init__(self, cfg=None):
+        cfg = cfg or os.environ.get("CT_CONFIG", "configs/content_review/main.json"); self.cfg = json.loads((ROOT / cfg).read_text(encoding="utf-8")); r = self.cfg["run_id"]; self.res, self.cache = ROOT / "results/content_review" / r, ROOT / "cache/content_review" / r
         for p in (self.res, self.cache, ROOT / "logs/content_review"): p.mkdir(parents=True, exist_ok=True)
 
     def csv(self, n, rows):

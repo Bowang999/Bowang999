@@ -1,0 +1,3 @@
+{"run_id": "m1", "seed": 42, "seeds": [1, 2, 3], "split": {"fit": 0.75, "valid": 0.125, "calib": 0.125}, "text_dup_jaccard": 0.7, "image_dup_hamming": 4,
+ "clip": "OFA-Sys/chinese-clip-vit-base-patch16", "bert": "hfl/chinese-roberta-wwm-ext", "bert_epochs": 3, "bert_lr": 2e-5, "bert_len": 96,
+ "fpr": 0.10, "lr_C": [0.01, 0.1, 1.0, 10.0], "mlp_epochs": 40, "bootstrap": 1000}

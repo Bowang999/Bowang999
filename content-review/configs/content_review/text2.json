@@ -1,0 +1,1 @@
+{"run_id": "t2", "base_run": "t1", "seed": 42, "aug_seeds": [43, 44, 45], "split": {"fit": 0.8, "valid": 0.1, "calib": 0.1}, "bert": "hfl/chinese-roberta-wwm-ext", "trials": 10, "seeds": [1, 2, 3], "max_epochs": 20, "bootstrap": 1000, "limit": 0}

@@ -1,0 +1,1 @@
+{"run_id": "m2_smoke", "base_run": "m1", "seed": 42, "seeds": [1, 2], "bert": "hfl/chinese-roberta-wwm-ext", "clip": "OFA-Sys/chinese-clip-vit-base-patch16", "bert_len": 96, "trials": 1, "max_epochs": 1, "fpr": 0.1, "bootstrap": 20, "limit": 300, "img_dirs": ["cache/content_review/m1/img224"]}

@@ -1,0 +1,7 @@
+步骤,秒,设备
+m1 准备,1343,Windows 32核
+m2 CLIP cuda,534,Windows 32核
+m2 RoBERTa 种子1 cuda,96,Windows 32核
+m2 RoBERTa 种子2 cuda,97,Windows 32核
+m2 RoBERTa 种子3 cuda,101,Windows 32核
+m3 评估,284,Windows 32核
