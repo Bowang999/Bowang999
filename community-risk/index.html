@@ -194,6 +194,14 @@ details{margin-top:20px;border-top:1px solid var(--line);border-bottom:1px solid
 <p id="bs" aria-live="polite" style="min-height:5.6em"></p>
 <svg id="gain" role="img" aria-label="比不看关系多找到的条数" style="margin-top:22px"></svg>
 <p class="cap" id="gc"></p>
+<h3>反过来算：要找出九成的异常，得审多少条</h3>
+<p>上面是人手固定，看能找到多少。也可以先定好要找到多少，再看得审多少条。做法是从最可疑的开始往下数，数够为止。考试里平均有 9,254 条评论，其中 1,336 条异常。</p>
+<table class="r"><thead><tr><th>要找出的异常</th><th>不看关系，要审</th><th>两者融合，要审</th><th>少审</th></tr></thead><tbody>
+<tr><td>80%</td><td>1,299 条</td><td>1,119 条</td><td>14%</td></tr>
+<tr class="best"><td>90%</td><td>1,823 条</td><td>1,371 条</td><td>25%</td></tr>
+<tr><td>95%</td><td>2,513 条</td><td>1,766 条</td><td>30%</td></tr></tbody></table>
+<p class="cap">换一批用户的考试，5 次切分的平均，每次切分都更少。找出九成时，少审比例的 95% 区间是 22% 到 27%。</p>
+<p>省下的大部分来自看关系：只用看关系的 LightGBM 要审 1,458 条，再加上图网络降到 1,371 条，又少 6%。这是最后补算的，数的是条数，没有测过真实的审核时间。</p>
 <h3>多找到的，和原来的不是同一批</h3>
 <p>第一次切分里审前 10%，两者融合新找到 164 条异常，但原来能找到的里面也丢了 116 条，净增加 48 条。正常评论则少误伤了 48 条。关系不是单纯的加分，它会改变审核员看到谁。</p>
 </section>
